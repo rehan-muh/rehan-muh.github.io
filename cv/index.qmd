@@ -51,8 +51,8 @@ title-block-banner: false
 |---|---|
 | 2027 | **Vowel-to-vowel coarticulation is language specific and modulated by phonology.**<br>Muhammad Rehan, Coralie Cram<br>LSA Annual Meeting 2027, Jan. 8 |
 | 2027 | **Infants' discrimination of sound pairs predicts their occurrence in the world's languages.**<br>Muhammad Rehan, Megha Sundara<br>Five-Minute Linguist, LSA Annual Meeting 2027, Jan. 8 |
-| 2026 | **Positional asymmetries in consonantal sound change.**<br>5th AMC Symposium: "Types of Evidence in Historical Linguistics", Dec. 9 |
-| 2026 | **A tool to derive P-map constraints from infants' discriminability of phonetic contrasts.**<br>Muhammad Rehan, Megha Sundara<br>Annual Meeting on Phonology, Oct. 9 |
+| 2026 | **Positional asymmetries in consonantal sound change.**<br>5th AMC Symposium: "Types of Evidence in Historical Linguistics", Dec. 9<br>[PDF](/assets/files/presentations/amc_2026_positional.pdf) |
+| 2026 | **A tool to derive P-map constraints from infants' discriminability of phonetic contrasts.**<br>Muhammad Rehan, Megha Sundara<br>Annual Meeting on Phonology, Oct. 9<br>[PDF](/assets/files/presentations/amp_2026_pmap.pdf) |
 | 2026 | **Modeling alphabet diffusion and community interactions in ancient Italy with spatiotemporal point processes.**<br>Tom Francis, Muhammad Rehan<br>Connected Past 2026, Sept. 23<br>[PDF](/assets/files/presentations/connected_past_2026.pdf) |
 | 2026 | **Language contact is not consistently associated with increased feature economy.**<br>Muhammad Rehan, David Goldstein<br>Typology in Historical Phonology Workshop 2026, Aug. 25 |
 | 2026 | **MoPSoS: Introduction to the database of Ancient Greek morphology, prosody, syntax and scansion.**<br>Elisa Migliaretti, Spiridon-Iosif Capotos, Muhammad Rehan, Zachary Fletcher<br>"Epic through Numbers" panel, Celtic Conference in Classics, Jul. 15 |

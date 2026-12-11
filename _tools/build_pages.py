@@ -5,14 +5,16 @@ also be run by hand from the repository root:
 
     python _tools/build_pages.py
 
-Reads   _data/cv.yml
+Reads   _data/cv.yml, _data/publications.yml
 Writes  _data/presentations.yml   the list on the Presentations page
         teaching/index.qmd        the Teaching page
         cv/index.qmd              the CV page
+        _recent.md                the recent publications and presentations on the home page
 
-Edit _data/cv.yml, not the three files this writes: they are overwritten.
+Edit _data/cv.yml and _data/publications.yml, not the four files this writes: they are overwritten.
 Needs PyYAML (`pip install pyyaml`).
 """
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -21,6 +23,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CV_PDF = "/assets/pdf/cv.pdf"
+RECENT_PUBLICATIONS = 4   # how many the home page shows
+RECENT_PRESENTATIONS = 5
 GENERATED = "<!-- Generated from _data/cv.yml by _tools/build_pages.py. Edit cv.yml, not this file. -->\n"
 
 # ---------------------------------------------------------------- helpers
@@ -199,6 +203,70 @@ def cv_page(cv):
     return "\n".join(out)
 
 
+MONTHS = {m: i + 1 for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+TALK_DAY = re.compile(r",\s*([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})$")
+
+
+def talk_date(talk):
+    """Date of a talk, from its year and a venue that ends in a day such as ", Jan. 8"."""
+    m = TALK_DAY.search(str(talk.get("venue", "")))
+    if not m or m.group(1) not in MONTHS:
+        return None
+    try:
+        return datetime.date(int(talk["year"]), MONTHS[m.group(1)], int(m.group(2)))
+    except (ValueError, TypeError):
+        return None
+
+
+def recent_page(cv):
+    """The newest publications and presentations, for the home page (index.qmd includes it).
+
+    Both lists are taken from the top of their source, which is ordered newest first.
+    The fields of publications.yml are already Markdown.
+    """
+    out = [GENERATED.replace("_data/cv.yml", "_data/cv.yml and _data/publications.yml")
+                    .replace("Edit cv.yml", "Edit those"),
+           "## Recent publications\n", "::: {.recent-list}"]
+    pubs = yaml.safe_load((ROOT / "_data" / "publications.yml").read_text(encoding="utf-8"))
+    for p in pubs[:RECENT_PUBLICATIONS]:
+        title = f"[{p['title']}]({p['path']})" if p.get("path") else p["title"]
+        bits = [p["authors"]]
+        if p.get("journal"):
+            where = f"*{p['journal']}*"
+            if p.get("volume"):
+                where += f" {p['volume']}" + (f"({p['issue']})" if p.get("issue") else "")
+            if p.get("pages"):
+                where += f": {p['pages']}"
+            bits.append(where)
+        year = str(p["year"])
+        bits.append(year if year.isdigit() else year.capitalize())
+        line = f"- **{title}**<br>" + ". ".join(bits) + "."
+        if p.get("pdf"):
+            line += f" [PDF]({p['pdf']})"
+        out.append(line)
+    out += ["", "[All publications](publications/index.qmd)", ":::", ""]
+
+    talks = section(cv, "Presentations & Posters")["contents"][:RECENT_PRESENTATIONS]
+    today = datetime.date.today()
+    upcoming = any((talk_date(t) or today) > today for t in talks)
+    out += ["## Recent and upcoming presentations\n" if upcoming else "## Recent presentations\n",
+            "::: {.recent-list}"]
+    for t in talks:
+        bits = []
+        if t.get("authors"):
+            bits.append(md(", ".join(t["authors"])))
+        venue = t.get("venue") or t.get("institution")
+        bits.append(f"{md(venue)}, {t['year']}" if venue else str(t["year"]))
+        line = f"- **{md(t['title'])}**<br>" + ". ".join(bits) + "."
+        pdf = download_url(t.get("download"))
+        if pdf:
+            line += f" [PDF]({pdf})"
+        out.append(line)
+    out += ["", "[All presentations](presentations/index.qmd)", ":::", ""]
+    return "\n".join(out)
+
+
 def main():
     cv = yaml.safe_load((ROOT / "_data" / "cv.yml").read_text(encoding="utf-8"))
     names = [c["value"] for c in section(cv, "General Information")["contents"] if c["name"] == "Full Name"]
@@ -207,6 +275,7 @@ def main():
     write("_data/presentations.yml", presentations_yaml(cv, names[0]))
     write("teaching/index.qmd", teaching_page(cv))
     write("cv/index.qmd", cv_page(cv))
+    write("_recent.md", recent_page(cv))
 
 
 if __name__ == "__main__":

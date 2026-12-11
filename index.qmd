@@ -45,6 +45,8 @@ Please look around and feel free to contact me with questions about any of my wo
 - digital humanities
 - archaeology
 
+{{< include _recent.md >}}
+
 ## Office
 
 Dodd 74, Dodd Hall\

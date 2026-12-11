@@ -15,7 +15,7 @@ This repository is the source of <https://rehan-muh.github.io>. The site is a [Q
 | Colours and sizes | `styles.css` |
 | Alignment viewers | `_viewer.html`, `viewer.js` and `data/` in each viewer's folder |
 
-`_data/presentations.yml`, `teaching/index.qmd` and `cv/index.qmd` are written by `_tools/build_pages.py` from `_data/cv.yml` before every render. Changes made directly in those three files are overwritten.
+`_data/presentations.yml`, `teaching/index.qmd` and `cv/index.qmd` are written by `_tools/build_pages.py` from `_data/cv.yml` before every render. The same script writes `_recent.md`, the recent publications and presentations on the home page, from the top of `_data/publications.yml` and of the talks in `_data/cv.yml`. Changes made directly in those four files are overwritten.
 
 The folders `tutorials/`, `linguistic_phylogenetics/`, `biological_phylogenetics/` and `phonetic_alignments/` are finished HTML. Quarto copies them to the site unchanged.
 
