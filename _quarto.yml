@@ -52,7 +52,6 @@ website:
   favicon: "assets/img/favicon.png"
 
   navbar:
-    background: light
     left:
       - text: About
         href: index.qmd
@@ -86,7 +85,7 @@ website:
 
 format:
   html:
-    theme: cosmo
+    theme: [cosmo, theme/colors.scss]
     css: styles.css
     toc: true
     footnotes-hover: true

@@ -29,6 +29,12 @@ GENERATED = "<!-- Generated from _data/cv.yml by _tools/build_pages.py. Edit cv.
 
 # ---------------------------------------------------------------- helpers
 
+def pdf_button(url, label="PDF"):
+    """A PDF link drawn as the site's button (class pub-btn, see styles.css)."""
+    return (f'<a href="{url}" class="pub-btn" target="_blank" rel="noopener">'
+            f'<i class="bi bi-file-earmark-pdf"></i> {label}</a>')
+
+
 MD_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#|$~^])")
 KEPT_TAGS = re.compile(r"\\<(/?)(i|em|b|strong|sub|sup)\\>")
 BARE_URL = re.compile(r"https?://[^\s<>()]+[^\s<>().,;:]")
@@ -174,13 +180,13 @@ def cv_entry(entry):
         lines.append(md(item))
     pdf = download_url(entry.get("download"))
     if pdf:
-        lines.append(f"[PDF]({pdf})")
+        lines.append(pdf_button(pdf))
     return "<br>".join(lines)
 
 
 def cv_page(cv):
     out = [front_matter({"title": "CV", "title-block-banner": False}),
-           f"[{{{{< fa file-pdf >}}}} CV (PDF)]({CV_PDF})\n"]
+           pdf_button(CV_PDF, "CV (PDF)") + "\n"]
     for sec in cv:
         out.append(f"## {md(sec['title'])}\n")
         kind, contents = sec["type"], sec["contents"]
@@ -243,7 +249,7 @@ def recent_page(cv):
         bits.append(year if year.isdigit() else year.capitalize())
         line = f"- **{title}**<br>" + ". ".join(bits) + "."
         if p.get("pdf"):
-            line += f" [PDF]({p['pdf']})"
+            line += " " + pdf_button(p["pdf"])
         out.append(line)
     out += ["", "[All publications](publications/index.qmd)", ":::", ""]
 
@@ -261,7 +267,7 @@ def recent_page(cv):
         line = f"- **{md(t['title'])}**<br>" + ". ".join(bits) + "."
         pdf = download_url(t.get("download"))
         if pdf:
-            line += f" [PDF]({pdf})"
+            line += " " + pdf_button(pdf)
         out.append(line)
     out += ["", "[All presentations](presentations/index.qmd)", ":::", ""]
     return "\n".join(out)
