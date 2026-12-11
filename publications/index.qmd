@@ -1,0 +1,18 @@
+---
+title: Publications
+title-block-banner: false
+listing:
+  - id: publications
+    contents: ../_data/publications.yml
+    type: custom
+    sort: false
+    page-size: 100
+    categories: numbered
+    template: ../theme/pub-listing.ejs
+css: ../theme/pub-listing.css
+filters:
+  - ../theme/remove-stray-divfence.lua
+---
+
+::: {#publications}
+:::

@@ -1,0 +1,8 @@
+---
+title: Page not found
+toc: false
+---
+
+Looks like there has been a mistake. Nothing exists here.
+
+Please go back to the [home page](/).

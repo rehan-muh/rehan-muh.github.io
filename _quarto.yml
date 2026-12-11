@@ -1,0 +1,98 @@
+project:
+  type: website
+  output-dir: _site
+
+  # Builds presentations, teaching and CV from _data/cv.yml before each render.
+  pre-render: python _tools/build_pages.py
+
+  # Only these files are pages. Everything else is either data or a folder that
+  # is copied as it is (see resources).
+  render:
+    - index.qmd
+    - 404.qmd
+    - publications/index.qmd
+    - presentations/index.qmd
+    - cv/index.qmd
+    - teaching/index.qmd
+    - alignments/index.qmd
+    - acd_alignments/index.qmd
+    - indic_alignments/index.qmd
+    - pischel_alignments/index.qmd
+
+  # Copied to the site unchanged, at the same addresses.
+  resources:
+    - .nojekyll
+    - robots.txt
+    - discerning.pdf
+    - point_process.pdf
+    - assets/**
+    # data and scripts of the alignment viewers (their pages are rendered above)
+    - alignments/data/**
+    - alignments/*.js
+    - acd_alignments/data/**
+    - acd_alignments/*.js
+    - indic_alignments/data/**
+    - indic_alignments/*.js
+    - pischel_alignments/data/**
+    - pischel_alignments/*.js
+    # self-contained books and pages
+    - phonetic_alignments/**
+    - biological_phylogenetics/**
+    - linguistic_phylogenetics/**
+    - tutorials/**
+
+description-meta: "Graduate student in Indo-European Studies (UCLA) working on phonology, historical linguistics, and quantitative/computational methods."
+author-meta: "Muhammad Rehan"
+
+website:
+  title: "Muhammad Rehan"
+  site-url: "https://rehan-muh.github.io"
+  description: "Graduate student in Indo-European Studies (UCLA) working on phonology, historical linguistics, and quantitative/computational methods."
+  image: "assets/img/prof_pic.jpg"
+  favicon: "assets/img/favicon.png"
+
+  navbar:
+    background: light
+    left:
+      - text: About
+        href: index.qmd
+      - text: Publications
+        href: publications/index.qmd
+      - text: Presentations
+        href: presentations/index.qmd
+      - text: CV
+        href: cv/index.qmd
+      - text: Teaching
+        href: teaching/index.qmd
+    right:
+      - icon: github
+        href: https://github.com/rehan-muh
+        target: _blank
+
+  page-footer:
+    left: "Muhammad Rehan &copy; <script>document.write(new Date().getFullYear())</script>"
+    right:
+      - icon: github
+        href: https://github.com/rehan-muh
+        target: _blank
+
+  search:
+    location: navbar
+    type: textbox
+
+  reader-mode: true
+  open-graph: true
+  twitter-card: true
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    footnotes-hover: true
+    code-copy: true
+    code-overflow: wrap
+    fig-align: center
+    link-external-icon: false
+    link-external-newwindow: true
+    email-obfuscation: javascript

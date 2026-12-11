@@ -1,0 +1,12 @@
+---
+title: Pischel alignments
+toc: false
+page-layout: full
+body-classes: viewer-page
+---
+
+<!-- The page itself is _viewer.html in this folder. -->
+
+```{=html}
+{{< include _viewer.html >}}
+```

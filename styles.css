@@ -1,0 +1,37 @@
+/* Site-wide additions to the Quarto theme (cosmo). */
+
+/* Home portrait: sized by the window, not by a fixed share of its column.
+   Quarto writes the portrait's width as an inline style, hence !important.
+   Below 992px the page is one column, with a small portrait above the name.
+   From 992px the portrait sits beside the text and grows with the window,
+   up to a cap. */
+div.quarto-about-trestles .about-entity .about-image {
+  width: clamp(8.5rem, 36vw, 13rem) !important;
+  height: auto;
+}
+
+@media (min-width: 992px) {
+  div.quarto-about-trestles .about-entity .about-image {
+    width: clamp(13rem, 21vw, 21rem) !important;
+  }
+}
+
+/* Alignment viewers (alignments/, acd_alignments/, indic_alignments/,
+   pischel_alignments/). Their own styles are written against these colour
+   names, which the previous theme defined. Here they point at the colours of
+   the current theme, so the viewers follow it. */
+:root {
+  --global-bg-color: var(--bs-body-bg, #fff);
+  --global-card-bg-color: var(--bs-tertiary-bg, #f8f9fa);
+  --global-text-color: var(--bs-body-color, #343a40);
+  --global-text-color-light: var(--bs-secondary-color, #6c757d);
+  --global-theme-color: var(--bs-link-color, #2761e3);
+  --global-divider-color: var(--bs-border-color, #dee2e6);
+}
+
+/* The viewers were laid out for a column of this width. */
+body.viewer-page main.content {
+  max-width: 930px;
+  margin-left: auto;
+  margin-right: auto;
+}

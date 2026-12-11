@@ -1,0 +1,18 @@
+---
+title: Presentations
+title-block-banner: false
+listing:
+  - id: presentations
+    contents: ../_data/presentations.yml
+    type: custom
+    sort: false
+    page-size: 100
+    categories: numbered
+    template: ../theme/pub-listing.ejs
+css: ../theme/pub-listing.css
+filters:
+  - ../theme/remove-stray-divfence.lua
+---
+
+::: {#presentations}
+:::

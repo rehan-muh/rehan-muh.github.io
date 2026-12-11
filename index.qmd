@@ -1,0 +1,54 @@
+---
+title: Muhammad Rehan
+subtitle: \[mɔːˈhʌmʌd reɪˈhan\]<br>PhD student in the [Program in Indo-European Studies](https://pies.ucla.edu/person/muhammad-rehan-rehan/) at UCLA
+image: assets/img/prof_pic.jpg
+toc: false
+page-layout: full
+about:
+  id: hero-heading
+  template: trestles
+  links:
+    - icon: envelope
+      text: E-mail
+      href: mailto:rehanmuh@g.ucla.edu
+    - icon: github
+      text: GitHub
+      href: https://github.com/rehan-muh
+      target: _blank
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/rehanmuh
+      target: _blank
+    - text: '{{< ai academia >}} Academia.edu'
+      href: https://chavez-ucla.academia.edu/MuhammadRehan
+      target: _blank
+    - icon: file-earmark-pdf
+      text: CV
+      href: /assets/pdf/cv.pdf
+      target: _blank
+---
+
+:::{#hero-heading}
+
+I am a 4th year PhD student in the Program in Indo-European Studies at UCLA. Trained as a historical linguist, Indo-Europeanist, and a phonologist, I am broadly interested in the evolution and spatial distributions of phonological variables. To study this, I combine Bayesian spatial and phylogenetic models with large-scale analyses of phonetic and experimental data.
+
+Please look around and feel free to contact me with questions about any of my work and requests for code. I am also very happy to collaborate on projects if you see something on the site that catches your eye!
+
+## Research Interests
+
+- historical linguistics
+- phonological typology
+- Bayesian phylogenetics
+- spatial statistics
+- experimental phonetics
+- Indo-European philology
+- digital humanities
+- archaeology
+
+## Office
+
+Dodd 74, Dodd Hall\
+390 Portola Plaza\
+Los Angeles, CA 90095
+
+:::

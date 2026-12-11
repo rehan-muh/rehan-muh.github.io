@@ -1,0 +1,30 @@
+---
+title: Teaching
+title-block-banner: false
+---
+
+<!-- Generated from _data/cv.yml by _tools/build_pages.py. Edit cv.yml, not this file. -->
+
+## UCLA
+
+|  |  |
+|---|---|
+| Sum. 2026 | **Instructor of Record**<br>LING-20, Introduction to Linguistic Analysis, UCLA. Faculty Supervisor: Prof. Stefan Keine |
+| Spr. 2026 | **Teaching Assistant**<br>LING-110, Introduction to Historical Linguistics, UCLA. Instructor of Record: Dr. Thomas Motter |
+| 2026 | **Teaching Assistant**<br>CLS 52, Greco-Roman Technologies: Materials, Monuments, Machines, UCLA. Instructor of Record: Prof. Sarah Beckmann |
+| 2025 | **Teaching Assistant**<br>CLS 51, Art and Archaeology of Ancient Greece, UCLA. Instructor of Record: Prof. John Papadopoulos |
+| 2025 | **Instructor of Record**<br>LING-110, Introduction to Historical Linguistics, UCLA. Faculty Supervisor: Prof. Stefan Keine |
+| 2025 | **Undergraduate Supervisor**<br>LING-197, Infants' Discrimination of Phonetic Contrasts, UCLA. Faculty Supervisor: Prof. Megha Sundara |
+| 2025 | **Teaching Assistant**<br>LING-20, Introduction to Linguistic Analysis, UCLA. Instructor of Record: Prof. Ben Eischens and Prof. Anoop Mahajan |
+| Fall 2024 | **Teaching Assistant**<br>LING-110, Introduction to Historical Linguistics, UCLA. Instructor of Record: Prof. David Goldstein |
+| Sum. 2024 | **Teaching Assistant**<br>LING-1, Introduction to the Study of Language, UCLA. Instructor of Record: Corrina Fuller |
+
+: {tbl-colwidths="[20,80]"}
+
+## Grinnell College
+
+|  |  |
+|---|---|
+| Fall 2021 | **Instructor**<br>ALS-102, Urdu, Grinnell College |
+
+: {tbl-colwidths="[20,80]"}
