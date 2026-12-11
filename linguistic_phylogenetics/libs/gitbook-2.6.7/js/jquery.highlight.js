@@ -1,4 +1,5 @@
-gitbook.require(["jQuery"],function(e){
+gitbook.require(["jQuery"], function(jQuery) {
+
 /*
  * jQuery Highlight plugin
  *
@@ -16,4 +17,70 @@ gitbook.require(["jQuery"],function(e){
  * Licensed under MIT license.
  *
  */
-e.extend({highlight:function(t,i,n,a){if(3===t.nodeType){var h=t.data.match(i);if(h){var r=document.createElement(n||"span");r.className=a||"highlight";var s=t.splitText(h.index);s.splitText(h[0].length);var l=s.cloneNode(!0);return r.appendChild(l),s.parentNode.replaceChild(r,s),1}}else if(1===t.nodeType&&t.childNodes&&!/(script|style)/i.test(t.tagName)&&(t.tagName!==n.toUpperCase()||t.className!==a))for(var c=0;c<t.childNodes.length;c++)c+=e.highlight(t.childNodes[c],i,n,a);return 0}}),e.fn.unhighlight=function(t){var i={className:"highlight",element:"span"};return e.extend(i,t),this.find(i.element+"."+i.className).each(function(){var e=this.parentNode;e.replaceChild(this.firstChild,this),e.normalize()}).end()},e.fn.highlight=function(t,i){var n={className:"highlight",element:"span",caseSensitive:!1,wordsOnly:!1};if(e.extend(n,i),t.constructor===String&&(t=[t],/\s/.test(t[0])&&t.push(t[0].replace(/\s+/,"-"))),t=e.grep(t,function(e){return""!==e}),0===(t=e.map(t,function(e){return e.replace(/[-[\]{}()*+?.,\\^$|#\s]/g,"\\$&")})).length)return this;var a=n.caseSensitive?"":"i",h="("+t.join("|")+")";n.wordsOnly&&(h="\\b"+h+"\\b");var r=new RegExp(h,a);return this.each(function(){e.highlight(this,r,n.element,n.className)})}});
+
+jQuery.extend({
+    highlight: function (node, re, nodeName, className) {
+        if (node.nodeType === 3) {
+            var match = node.data.match(re);
+            if (match) {
+                var highlight = document.createElement(nodeName || 'span');
+                highlight.className = className || 'highlight';
+                var wordNode = node.splitText(match.index);
+                wordNode.splitText(match[0].length);
+                var wordClone = wordNode.cloneNode(true);
+                highlight.appendChild(wordClone);
+                wordNode.parentNode.replaceChild(highlight, wordNode);
+                return 1; //skip added node in parent
+            }
+        } else if ((node.nodeType === 1 && node.childNodes) && // only element nodes that have children
+                !/(script|style)/i.test(node.tagName) && // ignore script and style nodes
+                !(node.tagName === nodeName.toUpperCase() && node.className === className)) { // skip if already highlighted
+            for (var i = 0; i < node.childNodes.length; i++) {
+                i += jQuery.highlight(node.childNodes[i], re, nodeName, className);
+            }
+        }
+        return 0;
+    }
+});
+
+jQuery.fn.unhighlight = function (options) {
+    var settings = { className: 'highlight', element: 'span' };
+    jQuery.extend(settings, options);
+
+    return this.find(settings.element + "." + settings.className).each(function () {
+        var parent = this.parentNode;
+        parent.replaceChild(this.firstChild, this);
+        parent.normalize();
+    }).end();
+};
+
+jQuery.fn.highlight = function (words, options) {
+    var settings = { className: 'highlight', element: 'span', caseSensitive: false, wordsOnly: false };
+    jQuery.extend(settings, options);
+
+    if (words.constructor === String) {
+        words = [words];
+        // also match 'foo-bar' if search for 'foo bar'
+        if (/\s/.test(words[0])) words.push(words[0].replace(/\s+/, '-'));
+    }
+    words = jQuery.grep(words, function(word, i){
+      return word !== '';
+    });
+    words = jQuery.map(words, function(word, i) {
+      return word.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+    });
+    if (words.length === 0) { return this; }
+
+    var flag = settings.caseSensitive ? "" : "i";
+    var pattern = "(" + words.join("|") + ")";
+    if (settings.wordsOnly) {
+        pattern = "\\b" + pattern + "\\b";
+    }
+    var re = new RegExp(pattern, flag);
+
+    return this.each(function () {
+        jQuery.highlight(this, re, settings.element, settings.className);
+    });
+};
+
+});

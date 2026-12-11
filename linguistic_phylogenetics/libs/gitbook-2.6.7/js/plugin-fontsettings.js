@@ -1,1 +1,175 @@
-gitbook.require(["gitbook","lodash","jQuery"],function(e,t,a){function i(){e.storage.set("fontState",m),f()}function n(e){e.preventDefault(),m.size>=4||(m.size++,i())}function s(e){e.preventDefault(),m.size<=0||(m.size--,i())}function o(e,t){t.preventDefault(),m.family=e,i()}function l(e,t){t.preventDefault();var n=a(".book");0!==m.theme&&n.removeClass("color-theme-"+m.theme),m.theme=e,0!==m.theme&&n.addClass("color-theme-"+m.theme),i()}function c(e,t=!0){e.preventDefault(),t?m.spacing++:m.spacing>10&&m.spacing--,i()}function f(){var t=e.state.$book;a(".font-settings .font-family-list li").removeClass("active"),a(".font-settings .font-family-list li:nth-child("+(m.family+1)+")").addClass("active"),t[0].className=t[0].className.replace(/\bfont-\S+/g,""),t.addClass("font-size-"+m.size),t.addClass("font-family-"+m.family),0!==m.theme&&(t[0].className=t[0].className.replace(/\bcolor-theme-\S+/g,""),t.addClass("color-theme-"+m.theme));var i=m.spacing/10;t.find("section").css("line-height",i),a(".font-settings .spacing-reduce").prop("disabled",i<=1)}function r(t){e.state.$book.find(".book-body"),m=e.storage.get("fontState",{size:t.size||2,family:p[t.family||"sans"],theme:g[t.theme||"white"],spacing:t.spacing||17}),f()}var m,g={white:0,sepia:1,night:2},p={serif:0,sans:1};e.events.bind("start",function(a,i){var f=i.fontsettings;f&&(e.toolbar.createButton({icon:"fa fa-font",label:"Font Settings",className:"font-settings",dropdown:[[{text:"A",className:"font-reduce",onClick:s},{text:"A",className:"font-enlarge",onClick:n}],[{text:"Serif",onClick:t.partial(o,0)},{text:"Sans",onClick:t.partial(o,1)}],[{text:"White",onClick:t.partial(l,0)},{text:"Sepia",onClick:t.partial(l,1)},{text:"Night",onClick:t.partial(l,2)}],[{className:"spacing-reduce",text:"Spacing -",onClick:e=>c(e,!1)},{text:"Spacing +",onClick:c}]]}),r(f))})});
+gitbook.require(["gitbook", "lodash", "jQuery"], function(gitbook, _, $) {
+    var fontState;
+
+    var THEMES = {
+        "white": 0,
+        "sepia": 1,
+        "night": 2
+    };
+
+    var FAMILY = {
+        "serif": 0,
+        "sans": 1
+    };
+
+    // Save current font settings
+    function saveFontSettings() {
+        gitbook.storage.set("fontState", fontState);
+        update();
+    }
+
+    // Increase font size
+    function enlargeFontSize(e) {
+        e.preventDefault();
+        if (fontState.size >= 4) return;
+
+        fontState.size++;
+        saveFontSettings();
+    };
+
+    // Decrease font size
+    function reduceFontSize(e) {
+        e.preventDefault();
+        if (fontState.size <= 0) return;
+
+        fontState.size--;
+        saveFontSettings();
+    };
+
+    // Change font family
+    function changeFontFamily(index, e) {
+        e.preventDefault();
+
+        fontState.family = index;
+        saveFontSettings();
+    };
+
+    // Change type of color
+    function changeColorTheme(index, e) {
+        e.preventDefault();
+
+        var $book = $(".book");
+
+        if (fontState.theme !== 0)
+            $book.removeClass("color-theme-"+fontState.theme);
+
+        fontState.theme = index;
+        if (fontState.theme !== 0)
+            $book.addClass("color-theme-"+fontState.theme);
+
+        saveFontSettings();
+    };
+
+    // Increase or decrease line spacing
+    function changeSpacing(e, inc = true) {
+        e.preventDefault();
+        inc ? fontState.spacing++ : (fontState.spacing > 10 && fontState.spacing--);
+        saveFontSettings();
+    }
+
+    function update() {
+        var $book = gitbook.state.$book;
+
+        $(".font-settings .font-family-list li").removeClass("active");
+        $(".font-settings .font-family-list li:nth-child("+(fontState.family+1)+")").addClass("active");
+
+        $book[0].className = $book[0].className.replace(/\bfont-\S+/g, '');
+        $book.addClass("font-size-"+fontState.size);
+        $book.addClass("font-family-"+fontState.family);
+
+        if(fontState.theme !== 0) {
+            $book[0].className = $book[0].className.replace(/\bcolor-theme-\S+/g, '');
+            $book.addClass("color-theme-"+fontState.theme);
+        }
+        var lineHeight = fontState.spacing / 10;
+        $book.find('section').css('line-height', lineHeight);
+        $('.font-settings .spacing-reduce').prop('disabled', lineHeight <= 1);
+    };
+
+    function init(config) {
+        var $bookBody, $book;
+
+        //Find DOM elements.
+        $book = gitbook.state.$book;
+        $bookBody = $book.find(".book-body");
+
+        // Instantiate font state object
+        fontState = gitbook.storage.get("fontState", {
+            size: config.size || 2,
+            family: FAMILY[config.family || "sans"],
+            theme: THEMES[config.theme || "white"],
+            spacing: config.spacing || 17,
+        });
+
+        update();
+    };
+
+
+    gitbook.events.bind("start", function(e, config) {
+        var opts = config.fontsettings;
+        if (!opts) return;
+        
+        // Create buttons in toolbar
+        gitbook.toolbar.createButton({
+            icon: 'fa fa-font',
+            label: 'Font Settings',
+            className: 'font-settings',
+            dropdown: [
+                [
+                    {
+                        text: 'A',
+                        className: 'font-reduce',
+                        onClick: reduceFontSize
+                    },
+                    {
+                        text: 'A',
+                        className: 'font-enlarge',
+                        onClick: enlargeFontSize
+                    }
+                ],
+                [
+                    {
+                        text: 'Serif',
+                        onClick: _.partial(changeFontFamily, 0)
+                    },
+                    {
+                        text: 'Sans',
+                        onClick: _.partial(changeFontFamily, 1)
+                    }
+                ],
+                [
+                    {
+                        text: 'White',
+                        onClick: _.partial(changeColorTheme, 0)
+                    },
+                    {
+                        text: 'Sepia',
+                        onClick: _.partial(changeColorTheme, 1)
+                    },
+                    {
+                        text: 'Night',
+                        onClick: _.partial(changeColorTheme, 2)
+                    }
+                
+                ],
+                [
+                    {
+                    className: 'spacing-reduce',
+                    text: 'Spacing -',
+                    onClick: e => changeSpacing(e, false)
+                    },
+                    {
+                    text: 'Spacing +',
+                    onClick: changeSpacing
+                    }
+                ]
+            ]
+        });
+
+
+        // Init current settings
+        init(opts);
+    });
+});
+
+

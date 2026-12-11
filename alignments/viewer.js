@@ -1,1 +1,134 @@
-!function(){async function e(e){if(!g[e]){const a=await fetch(d+e);if(!a.ok)throw new Error(a.status+" "+a.statusText);g[e]=await a.json()}return g[e]}function a(){return h[Number(u("al-analysis").value)]}function t(){const e=a(),t=new URLSearchParams;e&&t.set("a",e.slug),u("al-q").value.trim()&&t.set("q",u("al-q").value.trim()),u("al-lang").value&&t.set("lang",u("al-lang").value),u("al-changed").checked&&t.set("changed","1"),v&&t.set("page",String(v/r+1)),history.replaceState(null,"","#"+t.toString())}async function n(){h=await e("index.json");const a=[...new Set(h.map(e=>e.family))];u("al-analysis").innerHTML=a.map(e=>`<optgroup label="${$(e)}">`+h.map((a,t)=>a.family!==e?"":`<option value="${t}">${$(a.analysis)}</option>`).join("")+"</optgroup>").join("");const t=new URLSearchParams(location.hash.slice(1)),n=h.findIndex(e=>e.slug===t.get("a"));u("al-analysis").value=String(n>=0?n:0),u("al-q").value=t.get("q")||"",u("al-changed").checked="1"===t.get("changed"),await l(t.get("lang")||"",Math.max(0,(Number(t.get("page"))||1)-1)*r)}async function l(t,n){const l=a();u("al-sets").innerHTML='<div class="empty">Loading\u2026</div>',p=(await e(l.slug+".json")).sets;const i=[...new Set(p.flatMap(e=>e.r.map(e=>e[0])))].sort();u("al-lang").innerHTML='<option value="">All descendants</option>'+i.map(e=>`<option>${$(e)}</option>`).join(""),u("al-lang").value=i.includes(t)?t:"",u("al-about").innerHTML=`${l.sets.toLocaleString()} cognate sets, ${l.languages} descendants; ${$(l.kind)}. `+(l.machine?"Aligned by the neural CRF aligner and reviewed. ":"Aligned by hand. ")+`<a href="${d+l.slug}.tsv" download>Download the table (TSV)</a>.`,u("al-sources").innerHTML=l.sources.map(e=>"<li>"+(e.url?`<a href="${$(e.url)}" rel="noopener">${$(e.text)}</a>`:$(e.text))+"</li>").join(""),s(n)}function s(e){const a=L(u("al-q").value.trim()),t=u("al-lang").value,n=u("al-changed").checked;m=[];for(const e of p){if(a&&(e.k||(e.k=L(e.c+" "+e.a.join("")+" "+e.id)),!e.k.includes(a)))continue;let l=t?e.r.filter(e=>e[0]===t):e.r;n&&(l=l.filter(e=>e[2].includes("c"))),l.length&&m.push({s:e,rows:l})}v=Math.min(e||0,Math.max(0,(Math.ceil(m.length/r)-1)*r)),o()}function i(e,a,t){const n=("m"===a?"morphology a descendant replaced: kept for positions, not counted. ":"")+("u"===a?"not observable in the source's transcription. ":"")+(void 0!==t?"corrected by hand; the source alignment had "+t:"");return`<td class="${["seg","c"===a?"c":"","m"===a?"m":"","u"===a?"u":"","-"===e&&"m"!==a&&"u"!==a?"lost":"",void 0!==t?"fix":""].join(" ")}"${n?` title="${$(n.trim())}"`:""}>${$(e)}</td>`}function o(){m.length?u("al-sets").innerHTML=m.slice(v,v+r).map(({s:e,rows:a})=>{const t=e.a.map((a,t)=>{const n=e.f[t];return`<th class="${"m"===n?"m":"u"===n?"u":""}">${t===e.s?"\u02c8":""}${$(a)}</th>`}).join(""),n=a.map(e=>`<tr><td class="lang">${$(e[0])}</td>`+e[1].map((a,t)=>i(a,e[2][t],e[3]?e[3][String(t)]:void 0)).join("")+"</tr>").join("");return`<section class="set"><h3><span>${$(e.c)}</span><span class="id">${$(e.id)}</span></h3><table><tr class="anc"><th class="lang">ancestor</th>${t}</tr>${n}</table></section>`}).join(""):u("al-sets").innerHTML='<div class="empty">No cognate sets match.</div>';const e=Math.max(1,Math.ceil(m.length/r));u("al-page").textContent=`${m.length.toLocaleString()} set${1===m.length?"":"s"} \xb7 page ${v/r+1} of ${e}`,u("al-prev").disabled=0===v,u("al-next").disabled=v+r>=m.length,t()}function c(e){u("al-sets").innerHTML=`<div class="empty">Could not load the data (${$(e.message)}).</div>`}const r=20,d=document.currentScript.src.replace(/viewer\.js.*$/,"data/"),u=e=>document.getElementById(e),g={};let h=[],p=[],m=[],v=0,f=null;const $=e=>String(e).replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[e])),w={"\u0261":"g","\u0250":"a","\u0251":"a","\xe6":"a","\u025b":"e","\u0259":"e","\u026a":"i","\u0268":"i","\u0254":"o","\u028a":"u","\u028b":"v","\u027e":"r","\u027d":"r","\u0282":"s","\u0255":"s","\u0283":"s","\u0288":"t","\u0256":"d","\u0273":"n","\u0272":"n","\u014b":"n","\u026d":"l","\u028e":"l","\u03b2":"b","\xf0":"d","\u03b8":"t","\u0263":"g","\u03c7":"x","\u0294":"","\u02d0":"","\u02d1":"","\u02c8":"","\u02cc":""},L=e=>e.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/./gu,e=>e in w?w[e]:e);u("al-analysis").addEventListener("change",()=>{u("al-q").value="",l("",0).catch(c)}),u("al-lang").addEventListener("change",()=>s(0)),u("al-changed").addEventListener("change",()=>s(0)),u("al-q").addEventListener("input",()=>{clearTimeout(f),f=setTimeout(()=>s(0),250)}),u("al-prev").addEventListener("click",()=>{v=Math.max(0,v-r),o(),u("al-sets").scrollIntoView()}),u("al-next").addEventListener("click",()=>{v+=r,o(),u("al-sets").scrollIntoView()}),n().catch(c)}();
+// Read-only viewer for the alignments in alignments/data (written by
+// causal/publish_alignments.py in the word-position project).
+(function () {
+  const LIMIT = 20;
+  const BASE = document.currentScript.src.replace(/viewer\.js.*$/, "data/");
+  const $ = (id) => document.getElementById(id);
+  const cache = {};
+  let index = [], sets = [], shown = [], offset = 0, timer = null;
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  async function json(name) {
+    if (!cache[name]) {
+      const r = await fetch(BASE + name);
+      if (!r.ok) throw new Error(r.status + " " + r.statusText);
+      cache[name] = await r.json();
+    }
+    return cache[name];
+  }
+
+  function current() { return index[Number($("al-analysis").value)]; }
+
+  function state() {
+    const a = current();
+    const p = new URLSearchParams();
+    if (a) p.set("a", a.slug);
+    if ($("al-q").value.trim()) p.set("q", $("al-q").value.trim());
+    if ($("al-lang").value) p.set("lang", $("al-lang").value);
+    if ($("al-changed").checked) p.set("changed", "1");
+    if (offset) p.set("page", String(offset / LIMIT + 1));
+    history.replaceState(null, "", "#" + p.toString());
+  }
+
+  async function start() {
+    index = await json("index.json");
+    const families = [...new Set(index.map((a) => a.family))];
+    $("al-analysis").innerHTML = families.map((f) =>
+      `<optgroup label="${esc(f)}">` + index.map((a, i) => a.family !== f ? "" :
+        `<option value="${i}">${esc(a.analysis)}</option>`).join("") + "</optgroup>").join("");
+    const p = new URLSearchParams(location.hash.slice(1));
+    const at = index.findIndex((a) => a.slug === p.get("a"));
+    $("al-analysis").value = String(at >= 0 ? at : 0);
+    $("al-q").value = p.get("q") || "";
+    $("al-changed").checked = p.get("changed") === "1";
+    await open(p.get("lang") || "", Math.max(0, (Number(p.get("page")) || 1) - 1) * LIMIT);
+  }
+
+  async function open(lang, page) {
+    const a = current();
+    $("al-sets").innerHTML = '<div class="empty">Loading…</div>';
+    sets = (await json(a.slug + ".json")).sets;
+    const langs = [...new Set(sets.flatMap((s) => s.r.map((r) => r[0])))].sort();
+    $("al-lang").innerHTML = '<option value="">All descendants</option>' +
+      langs.map((l) => `<option>${esc(l)}</option>`).join("");
+    $("al-lang").value = langs.includes(lang) ? lang : "";
+    $("al-about").innerHTML =
+      `${a.sets.toLocaleString()} cognate sets, ${a.languages} descendants; ${esc(a.kind)}. ` +
+      (a.machine ? "Aligned by the neural CRF aligner and reviewed. " : "Aligned by hand. ") +
+      `<a href="${BASE + a.slug}.tsv" download>Download the table (TSV)</a>.`;
+    $("al-sources").innerHTML = a.sources.map((s) => "<li>" + (s.url
+      ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.text)}</a>` : esc(s.text)) + "</li>").join("");
+    filter(page);
+  }
+
+  // search ignores diacritics, length, stress, and IPA letter shapes:
+  // "agni" finds ɐɡni, "sosa" finds ʂoːʂɐ
+  const PLAIN = { "ɡ": "g", "ɐ": "a", "ɑ": "a", "æ": "a", "ɛ": "e", "ə": "e", "ɪ": "i", "ɨ": "i",
+                  "ɔ": "o", "ʊ": "u", "ʋ": "v", "ɾ": "r", "ɽ": "r", "ʂ": "s", "ɕ": "s", "ʃ": "s",
+                  "ʈ": "t", "ɖ": "d", "ɳ": "n", "ɲ": "n", "ŋ": "n", "ɭ": "l", "ʎ": "l", "β": "b",
+                  "ð": "d", "θ": "t", "ɣ": "g", "χ": "x", "ʔ": "", "ː": "", "ˑ": "", "ˈ": "", "ˌ": "" };
+  const fold = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/./gu, (c) => (c in PLAIN ? PLAIN[c] : c));
+
+  function filter(page) {
+    const q = fold($("al-q").value.trim());
+    const lang = $("al-lang").value;
+    const changed = $("al-changed").checked;
+    shown = [];
+    for (const s of sets) {
+      if (q) {
+        if (!s.k) s.k = fold(s.c + " " + s.a.join("") + " " + s.id);
+        if (!s.k.includes(q)) continue;
+      }
+      let rows = lang ? s.r.filter((r) => r[0] === lang) : s.r;
+      if (changed) rows = rows.filter((r) => r[2].includes("c"));
+      if (rows.length) shown.push({ s, rows });
+    }
+    offset = Math.min(page || 0, Math.max(0, (Math.ceil(shown.length / LIMIT) - 1) * LIMIT));
+    render();
+  }
+
+  function cell(value, mark, original) {
+    const cls = ["seg", mark === "c" ? "c" : "", mark === "m" ? "m" : "", mark === "u" ? "u" : "",
+                 value === "-" && mark !== "m" && mark !== "u" ? "lost" : "",
+                 original !== undefined ? "fix" : ""].join(" ");
+    const tip = (mark === "m" ? "morphology a descendant replaced: kept for positions, not counted. " : "") +
+                (mark === "u" ? "not observable in the source's transcription. " : "") +
+                (original !== undefined ? "corrected by hand; the source alignment had " + original : "");
+    return `<td class="${cls}"${tip ? ` title="${esc(tip.trim())}"` : ""}>${esc(value)}</td>`;
+  }
+
+  function render() {
+    if (!shown.length) {
+      $("al-sets").innerHTML = '<div class="empty">No cognate sets match.</div>';
+    } else {
+      $("al-sets").innerHTML = shown.slice(offset, offset + LIMIT).map(({ s, rows }) => {
+        const head = s.a.map((seg, i) => {
+          const f = s.f[i];
+          return `<th class="${f === "m" ? "m" : f === "u" ? "u" : ""}">${i === s.s ? "ˈ" : ""}${esc(seg)}</th>`;
+        }).join("");
+        const body = rows.map((r) => `<tr><td class="lang">${esc(r[0])}</td>` +
+          r[1].map((v, i) => cell(v, r[2][i], r[3] ? r[3][String(i)] : undefined)).join("") + "</tr>").join("");
+        return `<section class="set"><h3><span>${esc(s.c)}</span><span class="id">${esc(s.id)}</span></h3>` +
+          `<table><tr class="anc"><th class="lang">ancestor</th>${head}</tr>${body}</table></section>`;
+      }).join("");
+    }
+    const pages = Math.max(1, Math.ceil(shown.length / LIMIT));
+    $("al-page").textContent = `${shown.length.toLocaleString()} set${shown.length === 1 ? "" : "s"} · page ${offset / LIMIT + 1} of ${pages}`;
+    $("al-prev").disabled = offset === 0;
+    $("al-next").disabled = offset + LIMIT >= shown.length;
+    state();
+  }
+
+  $("al-analysis").addEventListener("change", () => { $("al-q").value = ""; open("", 0).catch(fail); });
+  $("al-lang").addEventListener("change", () => filter(0));
+  $("al-changed").addEventListener("change", () => filter(0));
+  $("al-q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => filter(0), 250); });
+  $("al-prev").addEventListener("click", () => { offset = Math.max(0, offset - LIMIT); render(); $("al-sets").scrollIntoView(); });
+  $("al-next").addEventListener("click", () => { offset += LIMIT; render(); $("al-sets").scrollIntoView(); });
+
+  function fail(e) { $("al-sets").innerHTML = `<div class="empty">Could not load the data (${esc(e.message)}).</div>`; }
+  start().catch(fail);
+})();

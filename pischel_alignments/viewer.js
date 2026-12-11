@@ -1,1 +1,407 @@
-!function(){function e(e){return[L.join(",")].concat(e.map(e=>L.map(t=>O(e[t])).join(","))).join("\n")+"\n"}function t(e){const t=[];let s=[],a="",n=!1;e=e.replace(/^\ufeff/,"");for(let c=0;c<e.length;c++){const r=e[c];n?'"'===r&&'"'===e[c+1]?(a+='"',c++):'"'===r?n=!1:a+=r:'"'===r?n=!0:","===r?(s.push(a),a=""):"\n"===r||"\r"===r?("\r"===r&&"\n"===e[c+1]&&c++,s.push(a),a="",s.some(e=>""!==e)&&t.push(s),s=[]):a+=r}if((""!==a||s.length)&&(s.push(a),s.some(e=>""!==e)&&t.push(s)),!t.length)return[];const c=t[0];return t.slice(1).map(e=>Object.fromEntries(c.map((t,s)=>[t,void 0===e[s]?"":e[s]])))}function s(e){const t={};return e.forEach(e=>{if(!e.Set||!e.Language)return;const s=`${e.Set}\t${e.Language}`,a=t[s]||(t[s]={cells:{},exclude:!1,note:"",saved:""}),n=String(e.Corrected||"").trim();"<exclude>"===n?a.exclude=!0:"*"!==e.Rank&&""!==e.Rank&&(a.cells[e.Rank]=""===n?j:n),e.Note&&(a.note=e.Note),e.Saved&&(a.saved=e.Saved)}),t}function a(e,t){const s=[];return Object.keys(e).sort().forEach(a=>{const n=e[a],[c,r]=a.split("\t"),l={Analysis:c.slice(c.indexOf(":")+1,c.indexOf("|")),Set:c,Language:r,Saved:n.saved||""};let o=!1;if(n.exclude&&(s.push({...l,Rank:"*",Original:"",Corrected:"<exclude>",Note:n.note||""}),o=!0),Object.keys(n.cells).sort((e,t)=>e-t).forEach(e=>{const c=t(a,e),r=n.cells[e];r!==c&&(s.push({...l,Rank:e,Original:c===j?"":c,Corrected:r===j?"":r,Note:o?"":n.note||""}),o=!0)}),!o&&n.note){const e=t(a,0);s.push({...l,Rank:"0",Original:e===j?"":e,Corrected:e===j?"":e,Note:n.note})}}),s}function n(){try{return JSON.parse(localStorage.getItem(P))||{}}catch(e){return{}}}function c(){try{localStorage.setItem(P,JSON.stringify(F))}catch(e){return void(N("pa-count").textContent="This browser refused to save. Export your corrections now.")}f()}function r(e){const t=B[e],s=F[e];return t||s?{cells:{...t?t.cells:{},...s?s.cells:{}},exclude:s&&"exclude"in s?s.exclude:!(!t||!t.exclude),note:s&&"note"in s?s.note:t?t.note:"",saved:s&&s.saved||t&&t.saved||""}:null}function l(){const e={};return new Set([...Object.keys(B),...Object.keys(F)]).forEach(t=>{e[t]=r(t)}),e}function o(e){const t=F[e]||(F[e]={cells:{}});return t.saved=(new Date).toISOString().slice(0,19),t}function i(e){const t=F[e];!t||Object.keys(t.cells).length||"exclude"in t||"note"in t||delete F[e]}function d(e,t,s){const a=B[e],n=a&&void 0!==a.cells[t]?a.cells[t]:Q(e,t),r=o(e);s===n?delete r.cells[t]:r.cells[t]=s,i(e),c()}function u(e,t){const s=!(!B[e]||!B[e].exclude),a=o(e);t===s?delete a.exclude:a.exclude=t,i(e),c()}function p(e,t){const s=B[e]?B[e].note:"",a=o(e);t===s?delete a.note:a.note=t,i(e),c()}function f(){const e=Object.keys(F).length;N("pa-count").textContent=1===e?"1 pair edited in this browser":`${e.toLocaleString("en-US")} pairs edited in this browser`,N("pa-discard").disabled=!e}function h(e,t,s){const a={};return e.ins.forEach(e=>{a[e[0]]=(a[e[0]]||"")+`<span class="in">${I(e[1].replace(/ /g,""))}</span>`}),t.segs.map((n,c)=>{const r=void 0===e.al[c]?j:e.al[c];return g(n,r,s&&void 0!==s.cells[c]?s.cells[c]:r,c,a[c]||"",c===t.segs.length-1&&a[t.segs.length]||"")}).join("")}function g(e,t,s,a,n,c){const r=s===j,l=["seg",r?"lost":s!==e?"c":"",s!==t?"fix":""].join(" "),o=s!==t?` title="machine alignment: ${I(t)}"`:"",i=V?`<input class="cell" data-i="${a}" value="${I(s===j?"":s)}" aria-label="Reflex of ${I(e)}">`:I(r?j:s);return`<td class="${l}" data-i="${a}" data-seg="${I(e)}"${o}>${n}${i}${c}</td>`}function v(e){const{set:t,rows:s}=e;let a=`<section class="set"><h3>${I(t.s)}`;return t.st&&(a+=' <span class="star">reconstructed</span>'),a+=` <span class="id">${t.vars} ${1===t.vars?"variety":"varieties"}, ${t.r.length} ${1===t.r.length?"form":"forms"}</span></h3>`,a+='<table><thead><tr class="anc"><th class="lang" scope="col">Variety</th><th class="form" scope="col">As printed</th>',t.segs.forEach(e=>{a+=`<th scope="col">${I(e)}</th>`}),a+='<th class="where" scope="col">Where</th>'+(V?'<th class="where" scope="col">Edit</th>':"")+"</tr></thead><tbody>",s.forEach(e=>{const s=r(e.key),n=e.fl?e.fl.split(",").filter(e=>U[e]).map(e=>`<span class="tag ${e}">${U[e]}</span>`).join(""):"",c=/(^|,)(false|text)(,|$)/.test(e.fl),l=!(!s||!s.exclude);a+=`<tr class="${c?"rej":""} ${l?"ex":""}" data-key="${I(e.key)}">`,a+=`<td class="lang" title="${I(q[e.lab]||e.lab)}">${I(e.lab)}</td><td class="form">${I(e.form)}</td>`,a+=h(e,t,s),a+=`<td class="where">${Y(e)}${n}${"G"===e.src?'<span class="tag">grammarians</span>':""}</td>`,V?a+=`<td class="tools"><label><input class="exclude" type="checkbox"${l?" checked":""}> exclude</label><input class="note" type="text" placeholder="note" aria-label="Note" value="${I(s&&s.note?s.note:"")}"></td>`:s&&s.note&&(a+=`<td class="where">${I(s.note)}</td>`),a+="</tr>"}),a+"</tbody></table></section>"}function m(){const e=Math.min(H+R,G.length);let t="";for(let s=H;s<e;s++)t+=v(G[s]);N("pa-sets").insertAdjacentHTML("beforeend",t),H=e,N("pa-more").hidden=H>=G.length}function k(e,t){return!(K.size&&!K.has(e.lab))&&(!("ana"===t.view&&!e.ana)&&(!("fix"===t.view&&!X(e.key))&&(!(!["all","ana","fix"].includes(t.view)&&!e.fl.split(",").includes(t.view))&&(!("T"===t.src&&!e.src.includes("T"))&&(("G"!==t.src||"G"===e.src)&&!((t.a||t.b)&&!e.nums.some(e=>e>=(t.a||1)&&e<=(t.b||999))))))))}function $(){const e={q:J(N("pa-q").value),view:N("pa-view").value,src:N("pa-src").value,a:+N("pa-s1").value||0,b:+N("pa-s2").value||0};G=[];let t=0;z.forEach(s=>{const a=e.q&&s.f.includes(e.q),n=s.r.filter(t=>k(t,e)&&(!e.q||a||t.f.includes(e.q)));n.length&&(G.push({set:s,rows:n}),t+=n.length)});const s=N("pa-sort").value;G.sort((e,t)=>"a"===s?e.set.f<t.set.f?-1:e.set.f>t.set.f?1:0:"s"===s?e.set.first-t.set.first:t.set.vars-e.set.vars||t.rows.length-e.rows.length),N("pa-status").textContent=`${t.toLocaleString("en-US")} forms in ${G.length.toLocaleString("en-US")} sets`,N("pa-sets").innerHTML=G.length?"":'<div class="empty">No forms match these filters.</div>',H=0,m()}function b(e,t){const s=+e.dataset.i,a=W.get(t),n=r(t),c=void 0===a.al[s]?j:a.al[s],l=n&&void 0!==n.cells[s]?n.cells[s]:c;e.classList.toggle("lost",l===j),e.classList.toggle("c",l!==j&&l!==e.dataset.seg),e.classList.toggle("fix",l!==c),l!==c?e.title=`machine alignment: ${c}`:e.removeAttribute("title")}function y(){const e={};z.forEach(t=>t.r.forEach(t=>{e[t.lab]=(e[t.lab]||0)+1}));D.filter(t=>e[t]).concat(Object.keys(e).filter(e=>!D.includes(e)).sort()).forEach(t=>{const s=document.createElement("button");s.type="button",s.title=q[t]||t,s.setAttribute("aria-pressed","false"),s.innerHTML=`${I(t)}<small>${e[t].toLocaleString("en-US")}</small>`,s.addEventListener("click",()=>{K.has(t)?K.delete(t):K.add(t),s.setAttribute("aria-pressed",K.has(t)?"true":"false"),$()}),N("pa-chips").appendChild(s)})}function x(){const t=a(l(),Q),s=new Blob(["\ufeff"+e(t)],{type:"text/csv;charset=utf-8"}),n=document.createElement("a");n.href=URL.createObjectURL(s),n.download=`pischel_corrections_${(new Date).toISOString().slice(0,10)}.csv`,document.body.appendChild(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(n.href),2e3)}async function w(e){const a=s(t(await e.text()));let n=0;Object.keys(a).forEach(e=>{if(!W.has(e))return;const t=a[e];F[e]={cells:{...F[e]?F[e].cells:{},...t.cells},saved:t.saved},t.exclude&&(F[e].exclude=!0),t.note&&(F[e].note=t.note),n++}),c(),N("pa-count").textContent=`Imported ${n.toLocaleString("en-US")} ${1===n?"pair":"pairs"}. `+N("pa-count").textContent,$()}async function E(){const e=await fetch(T+"sets.json");if(!e.ok)throw new Error(`${e.status} ${e.statusText}`);z=await e.json(),z.forEach(e=>{e.f=J(e.s),e.segs=e.t.split(" "),e.first=9999;const t=new Set;e.r=e.r.map(s=>{const a={lab:s[0],language:s[1]||s[0],form:s[2],al:s[3].split(" "),ins:s[4],sec:s[5],n:s[6],src:s[7],fl:s[8],pg:s[9]};return a.key=C(e.a,e.k,a.language),a.f=J(a.form),a.nums=a.sec?a.sec.split(",").map(Number).filter(e=>e>0):[],a.nums.forEach(t=>{t<e.first&&(e.first=t)}),a.ana=a.ins.some(e=>e[0]>0&&e[0]<a.al.length&&/^[aeiou\xe3\u1ebd\u0129\xf5\u0169]/.test(e[1])),t.add(a.lab),W.set(a.key,a),a}),e.vars=t.size});try{const e=await fetch(T+"corrections.csv",{cache:"no-cache"});e.ok&&(B=s(t(await e.text())))}catch(e){B={}}F=n(),y(),f(),$()}const L=["Analysis","Set","Language","Rank","Original","Corrected","Note","Saved"],S=["Old Indo-Aryan > Prakrits","Reconstructed OIA > Prakrits"],j="-",O=e=>{const t=String(null==e?"":e);return/[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t},A=(e,t)=>`pischel_full:${S[e]}|${t}`,C=(e,t,s)=>`${A(e,t)}\t${s}`,M=e=>{const t=String(e).normalize("NFC").trim();return""===t||"\u2013"===t||"\u2014"===t?j:t};if("undefined"==typeof document)return void(module.exports={toCSV:e,parseCSV:t,rowsToEdits:s,editsToRows:a,clean:M,pairKey:C});const T=document.currentScript.src.replace(/viewer\.js.*$/,"data/"),P="pischel-alignments-edits-v1",R=25,N=e=>document.getElementById(e),q={M:"M\u0101h\u0101r\u0101\u1e63\u1e6dr\u012b",AMg:"Ardham\u0101gadh\u012b",JM:"Jaina M\u0101h\u0101r\u0101\u1e63\u1e6dr\u012b","\u015a":"\u015aaurasen\u012b","J\u015a":"Jaina \u015aaurasen\u012b",Mg:"M\u0101gadh\u012b",A:"Apabhra\u1e43\u015ba",P:"Pai\u015b\u0101c\u012b",CP:"C\u016blik\u0101pai\u015b\u0101cika","\u1e0ch":"\u1e0chakk\u012b",D:"D\u0101k\u1e63i\u1e47\u0101ty\u0101","D or \u1e0ch":"D\u0101k\u1e63i\u1e47\u0101ty\u0101 or \u1e0chakk\u012b, unresolved","\u0100v":"\u0100vant\u012b",PG:"Pallava grants","P\u0101li":"P\u0101li",Pkt:"No variety named"},D=["M","AMg","JM","\u015a","J\u015a","Mg","A","P","CP","\u1e0ch","D","D or \u1e0ch","\u0100v","PG","P\u0101li","Pkt"],U={false:"rejected",read:"corrected",text:"bad reading",unclear:"unclear",phrase:"phrase",addendum:"addendum",cont:"cut off"},I=e=>String(e).replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[e])),J=e=>e.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u02b0/g,"h").toLowerCase().replace(/[^a-z]/g,"");let z=[],G=[],H=0,V=!1,_=null,B={},F={};const K=new Set,W=new Map,Q=(e,t)=>{const s=W.get(e);return s&&void 0!==s.al[t]?s.al[t]:j},X=e=>{const t=r(e);return!!t&&(t.exclude||!!t.note||Object.keys(t.cells).some(s=>t.cells[s]!==Q(e,s)))},Y=e=>{if(!e.nums.length)return"";return`\xa7 ${e.nums.slice(0,3).join(", ")+(e.nums.length>3?" +"+(e.nums.length-3):"")}${e.pg?`, p. ${e.pg}`:""}${e.n>1?` \xb7 ${e.n}\xd7`:""}`};N("pa-q").addEventListener("input",()=>{clearTimeout(_),_=setTimeout($,140)}),["pa-view","pa-src","pa-sort"].forEach(e=>N(e).addEventListener("change",$)),["pa-s1","pa-s2"].forEach(e=>N(e).addEventListener("input",()=>{clearTimeout(_),_=setTimeout($,200)})),N("pa-more").addEventListener("click",m),N("pa-sva").addEventListener("click",()=>{N("pa-s1").value=131,N("pa-s2").value=140,N("pa-sort").value="s",$()}),N("pa-clear").addEventListener("click",()=>{["pa-q","pa-s1","pa-s2","pa-src"].forEach(e=>{N(e).value=""}),N("pa-view").value="all",N("pa-sort").value="v",K.clear(),document.querySelectorAll("#pa-chips button").forEach(e=>e.setAttribute("aria-pressed","false")),$()}),N("pa-edit").addEventListener("click",()=>{V=!V,N("pa-edit").setAttribute("aria-pressed",V?"true":"false"),N("pa-editbar").hidden=!V,$()}),N("pa-export").addEventListener("click",x),N("pa-import").addEventListener("click",()=>N("pa-file").click()),N("pa-file").addEventListener("change",e=>{e.target.files[0]&&w(e.target.files[0]),e.target.value=""}),N("pa-discard").addEventListener("click",()=>{window.confirm("Discard all edits saved in this browser? Export them first if you want to keep them.")&&(F={},c(),$())}),N("pa-sets").addEventListener("change",e=>{const t=e.target.closest("tr[data-key]");if(!t)return;const s=t.dataset.key;e.target.classList.contains("cell")?(d(s,e.target.dataset.i,M(e.target.value)),b(e.target.closest("td"),s)):e.target.classList.contains("exclude")?(u(s,e.target.checked),t.classList.toggle("ex",e.target.checked)):e.target.classList.contains("note")&&p(s,e.target.value.trim())}),N("pa-sets").addEventListener("keydown",e=>{if("Enter"!==e.key||!e.target.classList.contains("cell"))return;e.preventDefault();const t=[...N("pa-sets").querySelectorAll("input.cell")],s=t[t.indexOf(e.target)+1];e.target.blur(),s&&s.focus()}),E().catch(e=>{N("pa-sets").innerHTML=`<div class="empty">The alignments could not be loaded (${I(e.message)}). Reload the page to try again.</div>`})}();
+// Viewer and editor for Pischel's forms aligned to their Sanskrit equivalents
+// (data/sets.json, written by causal/publish_pischel.py in the word-position project).
+//
+// The site is static, so edits are kept in the browser's localStorage. "Export"
+// writes them as a CSV in the format of data/local/corrections/*.csv, which
+// run_v3.apply_corrections reads. Published corrections are read from
+// data/corrections.csv, so replacing that file with an export shows them to everyone.
+(function () {
+  const FIELDS = ["Analysis", "Set", "Language", "Rank", "Original", "Corrected", "Note", "Saved"];
+  const ANALYSES = ["Old Indo-Aryan > Prakrits", "Reconstructed OIA > Prakrits"];
+  const GAP = "-";
+
+  const cellCSV = (v) => {
+    const s = String(v === undefined || v === null ? "" : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  function toCSV(rows) {
+    return [FIELDS.join(",")].concat(rows.map((r) => FIELDS.map((f) => cellCSV(r[f])).join(","))).join("\n") + "\n";
+  }
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", quoted = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.some((x) => x !== "")) rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); if (row.some((x) => x !== "")) rows.push(row); }
+    if (!rows.length) return [];
+    const head = rows[0];
+    return rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] === undefined ? "" : r[i]])));
+  }
+  const setId = (a, k) => `pischel_full:${ANALYSES[a]}|${k}`;
+  const pairKey = (a, k, language) => `${setId(a, k)}\t${language}`;
+  const clean = (v) => {
+    const s = String(v).normalize("NFC").trim();
+    return s === "" || s === "–" || s === "—" ? GAP : s;
+  };
+
+  // {pair key: {cells: {rank: value}, exclude: bool, note: text, saved: time}}
+  function rowsToEdits(rows) {
+    const out = {};
+    rows.forEach((r) => {
+      if (!r.Set || !r.Language) return;
+      const key = `${r.Set}\t${r.Language}`;
+      const e = out[key] || (out[key] = { cells: {}, exclude: false, note: "", saved: "" });
+      const value = String(r.Corrected || "").trim();
+      if (value === "<exclude>") e.exclude = true;
+      else if (r.Rank !== "*" && r.Rank !== "") e.cells[r.Rank] = value === "" ? GAP : value;
+      if (r.Note) e.note = r.Note;
+      if (r.Saved) e.saved = r.Saved;
+    });
+    return out;
+  }
+  // `original(key, rank)` gives the machine alignment of a segment.
+  function editsToRows(edits, original) {
+    const rows = [];
+    Object.keys(edits).sort().forEach((key) => {
+      const e = edits[key];
+      const [set, language] = key.split("\t");
+      const analysis = set.slice(set.indexOf(":") + 1, set.indexOf("|"));
+      const base = { Analysis: analysis, Set: set, Language: language, Saved: e.saved || "" };
+      let wrote = false;
+      if (e.exclude) {
+        rows.push({ ...base, Rank: "*", Original: "", Corrected: "<exclude>", Note: e.note || "" });
+        wrote = true;
+      }
+      Object.keys(e.cells).sort((a, b) => a - b).forEach((rank) => {
+        const was = original(key, rank), now = e.cells[rank];
+        if (now === was) return;
+        rows.push({ ...base, Rank: rank, Original: was === GAP ? "" : was, Corrected: now === GAP ? "" : now,
+                    Note: wrote ? "" : e.note || "" });
+        wrote = true;
+      });
+      if (!wrote && e.note) {
+        const was = original(key, 0);
+        rows.push({ ...base, Rank: "0", Original: was === GAP ? "" : was, Corrected: was === GAP ? "" : was, Note: e.note });
+      }
+    });
+    return rows;
+  }
+
+  if (typeof document === "undefined") {
+    module.exports = { toCSV, parseCSV, rowsToEdits, editsToRows, clean, pairKey };
+    return;
+  }
+
+  const BASE = document.currentScript.src.replace(/viewer\.js.*$/, "data/");
+  const STORE = "pischel-alignments-edits-v1";
+  const PAGE = 25;
+  const $ = (id) => document.getElementById(id);
+  const NAMES = { M: "Māhārāṣṭrī", AMg: "Ardhamāgadhī", JM: "Jaina Māhārāṣṭrī", "Ś": "Śaurasenī", "JŚ": "Jaina Śaurasenī",
+    Mg: "Māgadhī", A: "Apabhraṃśa", P: "Paiśācī", CP: "Cūlikāpaiśācika", "Ḍh": "Ḍhakkī", D: "Dākṣiṇātyā",
+    "D or Ḍh": "Dākṣiṇātyā or Ḍhakkī, unresolved", "Āv": "Āvantī", PG: "Pallava grants", "Pāli": "Pāli", Pkt: "No variety named" };
+  const ORDER = ["M", "AMg", "JM", "Ś", "JŚ", "Mg", "A", "P", "CP", "Ḍh", "D", "D or Ḍh", "Āv", "PG", "Pāli", "Pkt"];
+  const TAGS = { false: "rejected", read: "corrected", text: "bad reading", unclear: "unclear", phrase: "phrase", addendum: "addendum", cont: "cut off" };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ʰ/g, "h").toLowerCase().replace(/[^a-z]/g, "");
+
+  let SETS = [], hits = [], shown = 0, editing = false, wait = null;
+  let published = {}, local = {};
+  const picked = new Set();
+  const rowsByKey = new Map();
+
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(STORE, JSON.stringify(local)); }
+    catch (e) { $("pa-count").textContent = "This browser refused to save. Export your corrections now."; return; }
+    showCount();
+  }
+  const original = (key, rank) => {
+    const r = rowsByKey.get(key);
+    return r && r.al[rank] !== undefined ? r.al[rank] : GAP;
+  };
+  function merged(key) {
+    const p = published[key], l = local[key];
+    if (!p && !l) return null;
+    return { cells: { ...(p ? p.cells : {}), ...(l ? l.cells : {}) },
+             exclude: l && "exclude" in l ? l.exclude : !!(p && p.exclude),
+             note: l && "note" in l ? l.note : (p ? p.note : ""),
+             saved: (l && l.saved) || (p && p.saved) || "" };
+  }
+  function allEdits() {
+    const out = {};
+    new Set([...Object.keys(published), ...Object.keys(local)]).forEach((k) => { out[k] = merged(k); });
+    return out;
+  }
+  const hasChange = (key) => {
+    const e = merged(key);
+    return !!e && (e.exclude || !!e.note || Object.keys(e.cells).some((r) => e.cells[r] !== original(key, r)));
+  };
+  function touch(key) {
+    const l = local[key] || (local[key] = { cells: {} });
+    l.saved = new Date().toISOString().slice(0, 19);
+    return l;
+  }
+  function prune(key) {
+    const l = local[key];
+    if (l && !Object.keys(l.cells).length && !("exclude" in l) && !("note" in l)) delete local[key];
+  }
+  function setCell(key, rank, value) {
+    const p = published[key];
+    const base = p && p.cells[rank] !== undefined ? p.cells[rank] : original(key, rank);
+    const l = touch(key);
+    if (value === base) delete l.cells[rank]; else l.cells[rank] = value;
+    prune(key);
+    saveLocal();
+  }
+  function setExclude(key, on) {
+    const base = !!(published[key] && published[key].exclude);
+    const l = touch(key);
+    if (on === base) delete l.exclude; else l.exclude = on;
+    prune(key);
+    saveLocal();
+  }
+  function setNote(key, text) {
+    const base = published[key] ? published[key].note : "";
+    const l = touch(key);
+    if (text === base) delete l.note; else l.note = text;
+    prune(key);
+    saveLocal();
+  }
+  function showCount() {
+    const n = Object.keys(local).length;
+    $("pa-count").textContent = n === 1 ? "1 pair edited in this browser" : `${n.toLocaleString("en-US")} pairs edited in this browser`;
+    $("pa-discard").disabled = !n;
+  }
+
+  const secs = (r) => {
+    if (!r.nums.length) return "";
+    const v = r.nums.slice(0, 3).join(", ") + (r.nums.length > 3 ? ` +${r.nums.length - 3}` : "");
+    return `§ ${v}${r.pg ? `, p. ${r.pg}` : ""}${r.n > 1 ? ` · ${r.n}×` : ""}`;
+  };
+  function cells(r, set, edit) {
+    const by = {};
+    r.ins.forEach((x) => { by[x[0]] = (by[x[0]] || "") + `<span class="in">${esc(x[1].replace(/ /g, ""))}</span>`; });
+    return set.segs.map((seg, i) => {
+      const was = r.al[i] === undefined ? GAP : r.al[i];
+      const now = edit && edit.cells[i] !== undefined ? edit.cells[i] : was;
+      return cellHTML(seg, was, now, i, by[i] || "", i === set.segs.length - 1 ? by[set.segs.length] || "" : "");
+    }).join("");
+  }
+  function cellHTML(seg, was, now, i, before, after) {
+    const lost = now === GAP;
+    const cls = ["seg", lost ? "lost" : now !== seg ? "c" : "", now !== was ? "fix" : ""].join(" ");
+    const tip = now !== was ? ` title="machine alignment: ${esc(was)}"` : "";
+    const body = editing
+      ? `<input class="cell" data-i="${i}" value="${esc(now === GAP ? "" : now)}" aria-label="Reflex of ${esc(seg)}">`
+      : esc(lost ? GAP : now);
+    return `<td class="${cls}" data-i="${i}" data-seg="${esc(seg)}"${tip}>${before}${body}${after}</td>`;
+  }
+  function box(hit) {
+    const { set, rows } = hit;
+    let h = `<section class="set"><h3>${esc(set.s)}`;
+    if (set.st) h += ' <span class="star">reconstructed</span>';
+    h += ` <span class="id">${set.vars} ${set.vars === 1 ? "variety" : "varieties"}, ${set.r.length} ${set.r.length === 1 ? "form" : "forms"}</span></h3>`;
+    h += '<table><thead><tr class="anc"><th class="lang" scope="col">Variety</th><th class="form" scope="col">As printed</th>';
+    set.segs.forEach((s) => { h += `<th scope="col">${esc(s)}</th>`; });
+    h += '<th class="where" scope="col">Where</th>' + (editing ? '<th class="where" scope="col">Edit</th>' : "") + "</tr></thead><tbody>";
+    rows.forEach((r) => {
+      const edit = merged(r.key);
+      const tags = r.fl ? r.fl.split(",").filter((x) => TAGS[x]).map((x) => `<span class="tag ${x}">${TAGS[x]}</span>`).join("") : "";
+      const rej = /(^|,)(false|text)(,|$)/.test(r.fl);
+      const excluded = !!(edit && edit.exclude);
+      h += `<tr class="${rej ? "rej" : ""} ${excluded ? "ex" : ""}" data-key="${esc(r.key)}">`;
+      h += `<td class="lang" title="${esc(NAMES[r.lab] || r.lab)}">${esc(r.lab)}</td><td class="form">${esc(r.form)}</td>`;
+      h += cells(r, set, edit);
+      h += `<td class="where">${secs(r)}${tags}${r.src === "G" ? '<span class="tag">grammarians</span>' : ""}</td>`;
+      if (editing) {
+        h += `<td class="tools"><label><input class="exclude" type="checkbox"${excluded ? " checked" : ""}> exclude</label>` +
+             `<input class="note" type="text" placeholder="note" aria-label="Note" value="${esc(edit && edit.note ? edit.note : "")}"></td>`;
+      } else if (edit && edit.note) {
+        h += `<td class="where">${esc(edit.note)}</td>`;
+      }
+      h += "</tr>";
+    });
+    return h + "</tbody></table></section>";
+  }
+  function draw() {
+    const stop = Math.min(shown + PAGE, hits.length);
+    let html = "";
+    for (let i = shown; i < stop; i++) html += box(hits[i]);
+    $("pa-sets").insertAdjacentHTML("beforeend", html);
+    shown = stop;
+    $("pa-more").hidden = shown >= hits.length;
+  }
+  function keep(r, st) {
+    if (picked.size && !picked.has(r.lab)) return false;
+    if (st.view === "ana" && !r.ana) return false;
+    if (st.view === "fix" && !hasChange(r.key)) return false;
+    if (!["all", "ana", "fix"].includes(st.view) && !r.fl.split(",").includes(st.view)) return false;
+    if (st.src === "T" && !r.src.includes("T")) return false;
+    if (st.src === "G" && r.src !== "G") return false;
+    if ((st.a || st.b) && !r.nums.some((x) => x >= (st.a || 1) && x <= (st.b || 999))) return false;
+    return true;
+  }
+  function apply() {
+    const st = { q: fold($("pa-q").value), view: $("pa-view").value, src: $("pa-src").value,
+                 a: +$("pa-s1").value || 0, b: +$("pa-s2").value || 0 };
+    hits = [];
+    let forms = 0;
+    SETS.forEach((set) => {
+      const whole = st.q && set.f.includes(st.q);
+      const rows = set.r.filter((r) => keep(r, st) && (!st.q || whole || r.f.includes(st.q)));
+      if (rows.length) { hits.push({ set, rows }); forms += rows.length; }
+    });
+    const how = $("pa-sort").value;
+    hits.sort((x, y) => {
+      if (how === "a") return x.set.f < y.set.f ? -1 : x.set.f > y.set.f ? 1 : 0;
+      if (how === "s") return x.set.first - y.set.first;
+      return (y.set.vars - x.set.vars) || (y.rows.length - x.rows.length);
+    });
+    $("pa-status").textContent = `${forms.toLocaleString("en-US")} forms in ${hits.length.toLocaleString("en-US")} sets`;
+    $("pa-sets").innerHTML = hits.length ? "" : '<div class="empty">No forms match these filters.</div>';
+    shown = 0;
+    draw();
+  }
+  function refreshCell(td, key) {
+    const i = +td.dataset.i, r = rowsByKey.get(key), e = merged(key);
+    const was = r.al[i] === undefined ? GAP : r.al[i];
+    const now = e && e.cells[i] !== undefined ? e.cells[i] : was;
+    td.classList.toggle("lost", now === GAP);
+    td.classList.toggle("c", now !== GAP && now !== td.dataset.seg);
+    td.classList.toggle("fix", now !== was);
+    if (now !== was) td.title = `machine alignment: ${was}`; else td.removeAttribute("title");
+  }
+  function chips() {
+    const counts = {};
+    SETS.forEach((s) => s.r.forEach((r) => { counts[r.lab] = (counts[r.lab] || 0) + 1; }));
+    const labels = ORDER.filter((k) => counts[k]).concat(Object.keys(counts).filter((k) => !ORDER.includes(k)).sort());
+    labels.forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.title = NAMES[k] || k;
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = `${esc(k)}<small>${counts[k].toLocaleString("en-US")}</small>`;
+      b.addEventListener("click", () => {
+        if (picked.has(k)) picked.delete(k); else picked.add(k);
+        b.setAttribute("aria-pressed", picked.has(k) ? "true" : "false");
+        apply();
+      });
+      $("pa-chips").appendChild(b);
+    });
+  }
+  function download() {
+    const rows = editsToRows(allEdits(), original);
+    const blob = new Blob(["﻿" + toCSV(rows)], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `pischel_corrections_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function bringIn(file) {
+    const incoming = rowsToEdits(parseCSV(await file.text()));
+    let n = 0;
+    Object.keys(incoming).forEach((key) => {
+      if (!rowsByKey.has(key)) return;
+      const e = incoming[key];
+      local[key] = { cells: { ...(local[key] ? local[key].cells : {}), ...e.cells }, saved: e.saved };
+      if (e.exclude) local[key].exclude = true;
+      if (e.note) local[key].note = e.note;
+      n++;
+    });
+    saveLocal();
+    $("pa-count").textContent = `Imported ${n.toLocaleString("en-US")} ${n === 1 ? "pair" : "pairs"}. ` + $("pa-count").textContent;
+    apply();
+  }
+
+  async function start() {
+    const r = await fetch(BASE + "sets.json");
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    SETS = await r.json();
+    SETS.forEach((set) => {
+      set.f = fold(set.s);
+      set.segs = set.t.split(" ");
+      set.first = 9999;
+      const names = new Set();
+      set.r = set.r.map((a) => {
+        const row = { lab: a[0], language: a[1] || a[0], form: a[2], al: a[3].split(" "), ins: a[4], sec: a[5], n: a[6], src: a[7], fl: a[8], pg: a[9] };
+        row.key = pairKey(set.a, set.k, row.language);
+        row.f = fold(row.form);
+        row.nums = row.sec ? row.sec.split(",").map(Number).filter((x) => x > 0) : [];
+        row.nums.forEach((x) => { if (x < set.first) set.first = x; });
+        row.ana = row.ins.some((x) => x[0] > 0 && x[0] < row.al.length && /^[aeiouãẽĩõũ]/.test(x[1]));
+        names.add(row.lab);
+        rowsByKey.set(row.key, row);
+        return row;
+      });
+      set.vars = names.size;
+    });
+    try {
+      const c = await fetch(BASE + "corrections.csv", { cache: "no-cache" });
+      if (c.ok) published = rowsToEdits(parseCSV(await c.text()));
+    } catch (e) { published = {}; }
+    local = loadLocal();
+    chips();
+    showCount();
+    apply();
+  }
+
+  $("pa-q").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(apply, 140); });
+  ["pa-view", "pa-src", "pa-sort"].forEach((id) => $(id).addEventListener("change", apply));
+  ["pa-s1", "pa-s2"].forEach((id) => $(id).addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(apply, 200); }));
+  $("pa-more").addEventListener("click", draw);
+  $("pa-sva").addEventListener("click", () => { $("pa-s1").value = 131; $("pa-s2").value = 140; $("pa-sort").value = "s"; apply(); });
+  $("pa-clear").addEventListener("click", () => {
+    ["pa-q", "pa-s1", "pa-s2", "pa-src"].forEach((id) => { $(id).value = ""; });
+    $("pa-view").value = "all"; $("pa-sort").value = "v"; picked.clear();
+    document.querySelectorAll("#pa-chips button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    apply();
+  });
+  $("pa-edit").addEventListener("click", () => {
+    editing = !editing;
+    $("pa-edit").setAttribute("aria-pressed", editing ? "true" : "false");
+    $("pa-editbar").hidden = !editing;
+    apply();
+  });
+  $("pa-export").addEventListener("click", download);
+  $("pa-import").addEventListener("click", () => $("pa-file").click());
+  $("pa-file").addEventListener("change", (e) => { if (e.target.files[0]) bringIn(e.target.files[0]); e.target.value = ""; });
+  $("pa-discard").addEventListener("click", () => {
+    if (!window.confirm("Discard all edits saved in this browser? Export them first if you want to keep them.")) return;
+    local = {};
+    saveLocal();
+    apply();
+  });
+  $("pa-sets").addEventListener("change", (e) => {
+    const tr = e.target.closest("tr[data-key]");
+    if (!tr) return;
+    const key = tr.dataset.key;
+    if (e.target.classList.contains("cell")) {
+      setCell(key, e.target.dataset.i, clean(e.target.value));
+      refreshCell(e.target.closest("td"), key);
+    } else if (e.target.classList.contains("exclude")) {
+      setExclude(key, e.target.checked);
+      tr.classList.toggle("ex", e.target.checked);
+    } else if (e.target.classList.contains("note")) {
+      setNote(key, e.target.value.trim());
+    }
+  });
+  $("pa-sets").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.target.classList.contains("cell")) return;
+    e.preventDefault();
+    const all = [...$("pa-sets").querySelectorAll("input.cell")];
+    const next = all[all.indexOf(e.target) + 1];
+    e.target.blur();
+    if (next) next.focus();
+  });
+  start().catch((e) => {
+    $("pa-sets").innerHTML = `<div class="empty">The alignments could not be loaded (${esc(e.message)}). Reload the page to try again.</div>`;
+  });
+})();

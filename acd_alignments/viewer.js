@@ -1,1 +1,181 @@
-!function(){"use strict";function e(e,a,n){var t=document.createElement(e);return a&&(t.className=a),null!=n&&(t.textContent=n),t}function a(e){return p[e]?Promise.resolve(p[e]):fetch(c+"data/"+e).then(function(a){if(!a.ok)throw new Error(e+": "+a.status);return a.json()}).then(function(a){return p[e]=a,a})}function n(e){return String(e).normalize("NFD").replace(g,"").replace(/[*\u2080-\u2089]/g,"").toLowerCase()}function t(){var e=h("acd-level").value,a=n(h("acd-find").value.trim()),t=h("acd-lang").value.trim(),d=-1;if(t&&(d=s.languages.indexOf(t))<0)for(var r=n(t),l=0;l<s.languages.length;l++)if(0===n(s.languages[l]).indexOf(r)){d=l;break}u=[];for(var c=0;c<s.sets.length;c++){var i=s.sets[c];""!==e&&String(i[0])!==e||(a&&n(i[2]).indexOf(a)<0&&n(i[3]).indexOf(a)<0||t&&(d<0||i[5].indexOf(d)<0)||u.push(c))}u.lang=t?d:null,f=0,o()}function d(a,n){for(var t=a.split(" "),d=n.split(" "),r=e("table","acd-al"),o=e("tr","acd-anc"),l=e("tr"),c=!1,i=0;i<t.length;i++){var s=t[i],p=s.indexOf("[")>=0,u=s.indexOf("]")>=0,f=c||p;c=f&&!u;var h=e("td",null,"-"===s?"":s),g=e("td",null,void 0===d[i]||"-"===d[i]?"\u2013":d[i]);"-"===s?(g.className="acd-added",h.className="acd-nil",h.textContent="\xb7"):((f||s.indexOf("(")>=0)&&(h.className="acd-affix"),"-"!==d[i]&&void 0!==d[i]||(g.className="acd-gap")),o.appendChild(h),l.appendChild(g)}return r.appendChild(o),r.appendChild(l),r}function r(a,n){var t=e("div","acd-set"),r=e("h3");r.appendChild(e("span",null,a[2])),r.appendChild(e("span","acd-gloss","\u2018"+a[3]+"\u2019")),r.appendChild(e("span","acd-id",s.levels[a[0]][0]+" \xb7 set "+a[1]+" \xb7 "+a[7]+" reflexes")),t.appendChild(r);var o=e("table","acd-rows"),l=e("tbody"),c=h("acd-problems").checked,i=0,p=0;return n.forEach(function(a){if(!(null!==u.lang&&u.lang>=0&&a[0]!==u.lang))if(3!==a[5]||c){var n=e("tr");n.appendChild(e("td","acd-lang",s.languages[a[0]]+" ("+s.groups[a[0]]+")"));var t=e("td");t.appendChild(e("div","acd-form",a[1])),t.appendChild(e("div","acd-mean",a[2].replace(/\[([^\]]+)\]\(Source#[^)]*\)/g,"$1"))),n.appendChild(t);var r=e("td");a[3]&&r.appendChild(d(a[3],a[4])),n.appendChild(r);var o=e("td","acd-note");1===a[5]&&o.appendChild(e("span","acd-tag acd-fixed","corrected")),2===a[5]&&o.appendChild(e("span","acd-tag acd-fixed","second reading")),4===a[5]&&o.appendChild(e("span","acd-tag acd-fixed","segments corrected"+(a[6]?": "+a[6]:""))),3===a[5]&&o.appendChild(e("span","acd-tag acd-prob","problem"+(a[6]?": "+a[6]:"")));var f=[a[7],a[8]].filter(Boolean).join(" \xb7 ");f&&o.appendChild(document.createTextNode(f)),n.appendChild(o),l.appendChild(n),p++}else i++}),o.appendChild(l),t.appendChild(o),i&&t.appendChild(e("p","acd-status",i+" row"+(i>1?"s":"")+" marked as a problem not shown")),p||i?t:null}function o(){var e=Math.max(1,Math.ceil(u.length/i));f=Math.min(Math.max(f,0),e-1);var n=u.slice(f*i,(f+1)*i).map(function(e){return s.sets[e]}),t="Page "+(f+1)+" of "+e;["acd-page","acd-page2"].forEach(function(e){h(e).textContent=t}),["acd-prev","acd-prev2"].forEach(function(e){h(e).disabled=0===f}),["acd-next","acd-next2"].forEach(function(a){h(a).disabled=f>=e-1}),h("acd-status").textContent=u.length.toLocaleString()+" reconstruction"+(1===u.length?"":"s")+(h("acd-lang").value.trim()&&u.lang<0?" (no language of that name)":"");var d={};n.forEach(function(e){d[s.files[e[4]]]=!0});var l=o.token={};Promise.all(Object.keys(d).map(a)).then(function(){if(o.token===l){var e=h("acd-sets");e.textContent="",n.forEach(function(a){var n=p[s.files[a[4]]][a[1]],t=n&&r(a,n);t&&e.appendChild(t)})}}).catch(function(e){h("acd-status").textContent="Could not load the data: "+e.message})}function l(a){var n=(s=a).counts,d=function(e){return(e||0).toLocaleString()};h("acd-counts").textContent=d(n.rows)+" reflexes of "+d(n.sets)+" reconstructions in "+d(n.languages)+" lects ("+d(n.glottocodes)+" Glottolog languages). The reviewer confirmed "+d(n.confirmed)+", realigned "+d((n.corrected||0)+(n["resolved on second reading"]||0))+", corrected the segments of "+d(n["segments corrected"])+" (the part of the reflex kept, an affix, the value of a letter), and left "+d(n.problem)+" marked as a problem.";var r=h("acd-level");r.appendChild(new Option("all levels","")),s.levels.forEach(function(e,a){r.appendChild(new Option(e[0]+" \xb7 "+e[1],String(a)))});var l=h("acd-langs");s.languages.forEach(function(e){var a=document.createElement("option");a.value=e,l.appendChild(a)});var i=h("acd-files"),p=s.downloads;[["reviewed","The reviewed table (CSV), without the rows marked as a problem"],["reviewed_short","The same rows with the final alignments alone (no review columns)"],["problems","The rows still marked as a problem: uncertain, not cognate, or with no alignment from the reviewer"],["not_aligned","The forms that could not be read, with the reason"],["mappings","How each language's spelling was read: letter, IPA segment chosen, and source"],["readme","README: columns, conventions and how the tables were made"]].forEach(function(a){if(p[a[0]]){var n=e("li"),t=e("a",null,a[1]);t.href=c+"data/"+p[a[0]],n.appendChild(t),i.appendChild(n)}}),["acd-level","acd-problems"].forEach(function(e){h(e).addEventListener("change","acd-problems"===e?o:t)});var u=null;["acd-find","acd-lang"].forEach(function(e){h(e).addEventListener("input",function(){clearTimeout(u),u=setTimeout(t,250)})}),[["acd-prev",-1],["acd-prev2",-1],["acd-next",1],["acd-next2",1]].forEach(function(e){h(e[0]).addEventListener("click",function(){f+=e[1],o(),window.scrollTo(0,h("acd-status").offsetTop-80)})}),t()}var c=document.currentScript&&document.currentScript.src.replace(/viewer\.js.*$/,"")||"./",i=20,s=null,p={},u=[],f=0,h=function(e){return document.getElementById(e)},g=new RegExp("["+String.fromCharCode(768)+"-"+String.fromCharCode(879)+"]","g");a("index.json").then(l).catch(function(e){h("acd-status").textContent="Could not load the data: "+e.message})}();
+// Viewer for the ACD alignments. Data: data/index.json (levels, languages, one
+// entry per reconstruction) and data/<LEVEL>_<n>.json (the rows), written by
+// causal/publish_acd.py in the analysis repository. A commit of data alone
+// does not start the site's deploy: change this line with it.
+// Data last published: 2026-11-11 (reviewed table, problem rows, mappings.csv).
+(function () {
+  "use strict";
+  var base = (document.currentScript && document.currentScript.src.replace(/viewer\.js.*$/, "")) || "./";
+  var PER_PAGE = 20;
+  var index = null, cache = {}, shown = [], page = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function fetchJson(name) {
+    if (cache[name]) return Promise.resolve(cache[name]);
+    return fetch(base + "data/" + name).then(function (r) {
+      if (!r.ok) throw new Error(name + ": " + r.status);
+      return r.json();
+    }).then(function (d) { cache[name] = d; return d; });
+  }
+
+  // combining marks U+0300 to U+036F, built from code points so that no tool rewrites the range
+  var MARKS = new RegExp("[" + String.fromCharCode(0x300) + "-" + String.fromCharCode(0x36f) + "]", "g");
+
+  function plain(s) {
+    return String(s).normalize("NFD").replace(MARKS, "").replace(/[*₀-₉]/g, "").toLowerCase();
+  }
+
+  function filterSets() {
+    var level = $("acd-level").value, find = plain($("acd-find").value.trim());
+    var langName = $("acd-lang").value.trim(), lang = -1;
+    if (langName) {
+      lang = index.languages.indexOf(langName);
+      if (lang < 0) {
+        var want = plain(langName);
+        for (var i = 0; i < index.languages.length; i++) {
+          if (plain(index.languages[i]).indexOf(want) === 0) { lang = i; break; }
+        }
+      }
+    }
+    shown = [];
+    for (var k = 0; k < index.sets.length; k++) {
+      var s = index.sets[k];
+      if (level !== "" && String(s[0]) !== level) continue;
+      if (find && plain(s[2]).indexOf(find) < 0 && plain(s[3]).indexOf(find) < 0) continue;
+      if (langName && (lang < 0 || s[5].indexOf(lang) < 0)) continue;
+      shown.push(k);
+    }
+    shown.lang = langName ? lang : null;
+    page = 0;
+    render();
+  }
+
+  function alignment(anc, ref) {
+    var a = anc.split(" "), r = ref.split(" ");
+    var table = el("table", "acd-al"), top = el("tr", "acd-anc"), bottom = el("tr");
+    var inAffix = false;
+    for (var i = 0; i < a.length; i++) {
+      var cell = a[i], opens = cell.indexOf("[") >= 0, shuts = cell.indexOf("]") >= 0;
+      var affix = inAffix || opens;
+      inAffix = affix && !shuts;
+      var up = el("td", null, cell === "-" ? "" : cell), down = el("td", null, (r[i] === undefined || r[i] === "-") ? "–" : r[i]);
+      if (cell === "-") { down.className = "acd-added"; up.className = "acd-nil"; up.textContent = "·"; }
+      else {
+        if (affix || cell.indexOf("(") >= 0) up.className = "acd-affix";
+        if (r[i] === "-" || r[i] === undefined) down.className = "acd-gap";
+      }
+      top.appendChild(up); bottom.appendChild(down);
+    }
+    table.appendChild(top); table.appendChild(bottom);
+    return table;
+  }
+
+  function renderSet(entry, rows) {
+    var box = el("div", "acd-set"), head = el("h3");
+    head.appendChild(el("span", null, entry[2]));
+    head.appendChild(el("span", "acd-gloss", "‘" + entry[3] + "’"));
+    head.appendChild(el("span", "acd-id", index.levels[entry[0]][0] + " · set " + entry[1] + " · " + entry[7] + " reflexes"));
+    box.appendChild(head);
+    var table = el("table", "acd-rows"), body = el("tbody"), withProblems = $("acd-problems").checked, hidden = 0, n = 0;
+    rows.forEach(function (row) {
+      if (shown.lang !== null && shown.lang >= 0 && row[0] !== shown.lang) return;
+      if (row[5] === 3 && !withProblems) { hidden++; return; }
+      var tr = el("tr");
+      tr.appendChild(el("td", "acd-lang", index.languages[row[0]] + " (" + index.groups[row[0]] + ")"));
+      var form = el("td");
+      form.appendChild(el("div", "acd-form", row[1]));
+      // the dictionary's source links, [Nihira 1983](Source#cldf:nihira1983), are shown as the name alone
+      form.appendChild(el("div", "acd-mean", row[2].replace(/\[([^\]]+)\]\(Source#[^)]*\)/g, "$1")));
+      tr.appendChild(form);
+      var al = el("td");
+      if (row[3]) al.appendChild(alignment(row[3], row[4]));
+      tr.appendChild(al);
+      var note = el("td", "acd-note");
+      if (row[5] === 1) note.appendChild(el("span", "acd-tag acd-fixed", "corrected"));
+      if (row[5] === 2) note.appendChild(el("span", "acd-tag acd-fixed", "second reading"));
+      if (row[5] === 4) note.appendChild(el("span", "acd-tag acd-fixed", "segments corrected" + (row[6] ? ": " + row[6] : "")));
+      if (row[5] === 3) note.appendChild(el("span", "acd-tag acd-prob", "problem" + (row[6] ? ": " + row[6] : "")));
+      var text = [row[7], row[8]].filter(Boolean).join(" · ");
+      if (text) note.appendChild(document.createTextNode(text));
+      tr.appendChild(note);
+      body.appendChild(tr);
+      n++;
+    });
+    table.appendChild(body);
+    box.appendChild(table);
+    if (hidden) box.appendChild(el("p", "acd-status", hidden + " row" + (hidden > 1 ? "s" : "") + " marked as a problem not shown"));
+    return n || hidden ? box : null;
+  }
+
+  function render() {
+    var pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+    page = Math.min(Math.max(page, 0), pages - 1);
+    var part = shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(function (k) { return index.sets[k]; });
+    var label = "Page " + (page + 1) + " of " + pages;
+    ["acd-page", "acd-page2"].forEach(function (id) { $(id).textContent = label; });
+    ["acd-prev", "acd-prev2"].forEach(function (id) { $(id).disabled = page === 0; });
+    ["acd-next", "acd-next2"].forEach(function (id) { $(id).disabled = page >= pages - 1; });
+    $("acd-status").textContent = shown.length.toLocaleString() + " reconstruction" + (shown.length === 1 ? "" : "s") +
+      ($("acd-lang").value.trim() && shown.lang < 0 ? " (no language of that name)" : "");
+    var needed = {};
+    part.forEach(function (s) { needed[index.files[s[4]]] = true; });
+    var token = render.token = {};
+    Promise.all(Object.keys(needed).map(fetchJson)).then(function () {
+      if (render.token !== token) return;
+      var host = $("acd-sets");
+      host.textContent = "";
+      part.forEach(function (s) {
+        var rows = cache[index.files[s[4]]][s[1]];
+        var box = rows && renderSet(s, rows);
+        if (box) host.appendChild(box);
+      });
+    }).catch(function (e) { $("acd-status").textContent = "Could not load the data: " + e.message; });
+  }
+
+  function start(data) {
+    index = data;
+    var c = index.counts, n = function (x) { return (x || 0).toLocaleString(); };
+    $("acd-counts").textContent = n(c.rows) + " reflexes of " + n(c.sets) + " reconstructions in " + n(c.languages) +
+      " lects (" + n(c.glottocodes) + " Glottolog languages). The reviewer confirmed " + n(c.confirmed) + ", realigned " +
+      n((c.corrected || 0) + (c["resolved on second reading"] || 0)) + ", corrected the segments of " +
+      n(c["segments corrected"]) + " (the part of the reflex kept, an affix, the value of a letter), and left " +
+      n(c.problem) + " marked as a problem.";
+    var level = $("acd-level");
+    level.appendChild(new Option("all levels", ""));
+    index.levels.forEach(function (lv, i) { level.appendChild(new Option(lv[0] + " · " + lv[1], String(i))); });
+    var list = $("acd-langs");
+    index.languages.forEach(function (name) { var o = document.createElement("option"); o.value = name; list.appendChild(o); });
+    var files = $("acd-files"), d = index.downloads;
+    [["reviewed", "The reviewed table (CSV), without the rows marked as a problem"],
+     ["reviewed_short", "The same rows with the final alignments alone (no review columns)"],
+     ["problems", "The rows still marked as a problem: uncertain, not cognate, or with no alignment from the reviewer"],
+     ["not_aligned", "The forms that could not be read, with the reason"],
+     ["mappings", "How each language's spelling was read: letter, IPA segment chosen, and source"],
+     ["readme", "README: columns, conventions and how the tables were made"]].forEach(function (pair) {
+      if (!d[pair[0]]) return;
+      var li = el("li"), a = el("a", null, pair[1]);
+      a.href = base + "data/" + d[pair[0]];
+      li.appendChild(a); files.appendChild(li);
+    });
+    ["acd-level", "acd-problems"].forEach(function (id) { $(id).addEventListener("change", id === "acd-problems" ? render : filterSets); });
+    var timer = null;
+    ["acd-find", "acd-lang"].forEach(function (id) {
+      $(id).addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(filterSets, 250); });
+    });
+    [["acd-prev", -1], ["acd-prev2", -1], ["acd-next", 1], ["acd-next2", 1]].forEach(function (pair) {
+      $(pair[0]).addEventListener("click", function () { page += pair[1]; render(); window.scrollTo(0, $("acd-status").offsetTop - 80); });
+    });
+    filterSets();
+  }
+
+  fetchJson("index.json").then(start).catch(function (e) {
+    $("acd-status").textContent = "Could not load the data: " + e.message;
+  });
+})();

@@ -1,2 +1,1646 @@
-!function(){function t(t){const e=[];let s=!1;return String(t).split(" ").forEach(t=>{if(!t)return;const n="["===t[0],a="]"===t[t.length-1];let o=t.replace(/^\[/,"").replace(/\]$/,"");const r=o.length>1&&"+"===o[0];r&&(o=o.slice(1)),e.push({seg:o,morph:s||n,seam:r}),s=(s||n)&&!a}),e}function e(t){return t.map((e,s)=>{const n=e.morph&&(0===s||!t[s-1].morph),a=e.morph&&(s===t.length-1||!t[s+1].morph);return`${n?"[":""}${e.seam?"+":""}${e.seg}${a?"]":""}`}).join(" ")}function s(e,s){const n=t(e),a=t(s);return n.map((t,e)=>({top:t.seg,bottom:a[e]?a[e].seg:Ct,morph:t.morph,seam:t.seam}))}function n(t){return[e(t.map(t=>({seg:t.top,morph:t.morph,seam:t.seam}))),e(t.map(t=>({seg:t.bottom,morph:t.morph})))]}function a(t){const e=t.normalize("NFD"),s=[...e].filter(t=>Mt.includes(t));return!!s.length&&!(1===s.length&&e.includes("\u032f")&&!/[jw\u0265]/.test(e))}function o(t,e){if(t=qt(t),e=qt(e),!Bt(t)||!Bt(e)||t.includes(Nt)||e.includes(Nt))return null;const s=zt(t),n=zt(e);return s===n||n===`${s}\u02b0`||n===`${s}\u02b1`?e+Nt:null}function r(t,e,s){const n=Jt(qt(t)),a=Jt(qt(e)),o=Jt(s);return Pt.has(n)&&n!==o||Dt.has(o)&&Dt.has(a)&&!Dt.has(n)}function i(s,n){const a=t(s),i=t(n);if(a.length!==i.length)return[s,n];const l=a.map((t,e)=>({a:(t.seam?"+":"")+t.seg,am:t.morph,x:i[e].seg,xm:i[e].morph})),c=l.reduce((t,e,s)=>"\xb7"!==e.a?t.concat(s):t,[]);for(let t=c.length-2;t>=0;t--){const e=c[t],s=c[t+1],n=l[e].a,a=l[s].a,r=Rt(a)?null:o(n,a);if(!r||l[e].am!==l[s].am)continue;const i=l[e].am,d=(Rt(n)?"+":"")+r,u=(t,e)=>({a:t,am:i,x:e,xm:i}),h=l.slice(e,s+1).map(t=>t.x).filter(t=>"-"!==t);if(h.some(Xt))continue;let g;if(h.length)if(1===h.length)g=[u(d,h[0])];else if(2===h.length&&o(h[0],h[1]))g=[u(d,o(h[0],h[1]))];else{let t=0;h.forEach((e,s)=>{Bt(e)&&(t=s)}),g=h.slice(0,t).map(t=>u("\xb7",t)).concat([u(d,h[t])],h.slice(t+1).map(t=>u("\xb7",t)))}else g=[u(d,"-")];l.splice(e,s-e+1,...g)}let d=0;for(;d+1<l.length;){const t=l[d],e=l[d+1],s=Rt(e.a)||t.am!==e.am||t.xm!==e.xm?null:o(t.x,e.x);if(!s){d++;continue}if("\xb7"===t.a||"\xb7"===e.a){("\xb7"===t.a?e:t).x=s,l.splice("\xb7"!==t.a?d+1:d,1),d++;continue}const n=Bt(qt(t.a)),a=Bt(qt(e.a));if(!n&&!a){d++;continue}const i=n&&a?r(t.a,e.a,s):a;[t.x,e.x]=i?["-",s]:[s,"-"],d+=2}return[e(l.map(t=>({seg:qt(t.a),morph:t.am,seam:Rt(t.a)}))),e(l.map(t=>({seg:t.x,morph:t.xm})))]}function l(t){const e=[[]],s=[];return t.forEach((t,n)=>{t.top===Ot?e[e.length-1].push(n):(s.push(n),e.push([]))}),{added:e,rank:s}}function c(t,e,s){const{added:n}=l(t);e<0||e>=n.length||n[e].length>=s||t.splice(Qt(t,e),0,...Array.from({length:s-n[e].length},Wt))}function d(t){for(let e=t.length-1;e>=0;e--)!Vt(t[e])||e!==t.length-1&&t[e+1].top===Ot||t.splice(e,1)}function u(t,e,s,n){const a=Kt(t);if(e<0||e>=a.length)return"That segment is not in this row.";if(a.length<2)return"The ancestor would have no segment left.";c(t,e,s||0);const o=Kt(t),r=o[e],i=t[r];return i.seam&&e+1<o.length&&(t[o[e+1]].seam=!0),(void 0===n?i.bottom!==Ct:n)?t[r]={top:Ot,bottom:i.bottom,morph:!1,seam:!1}:t.splice(r,1),d(t),""}function h(t,e,s){const n=Kt(t);if(e<0||e>n.length)return"That place is not in this row.";const a=Yt(s);if(a===Ct||a===Ot||/[[\]+]/.test(a))return"Type the segment to add, in IPA.";const o=e<n.length?n[e]:n[n.length-1]+1;return t.splice(o,0,{top:a,bottom:Ct,morph:!1,seam:!1}),""}function g(t,e,s,n,a){const{added:o}=l(t);if(e<0||e>=o.length)return"That place is not in this row.";const r=Yt(n);return s<o[e].length&&!Vt(t[o[e][s]])?"This row has a segment there already; change it instead.":r===Ct||r===Ot||/[[\]+]/.test(r)?"Type the segment, in IPA.":s<o[e].length?(Object.assign(t[o[e][s]],{bottom:r,morph:!!a}),""):(c(t,e,s),t.splice(Qt(t,e),0,{top:Ot,bottom:r,morph:!!a,seam:!1}),"")}function m(t,e,s,n){const{added:a}=l(t);if(e<0||e>=a.length)return"That place is not in this row.";const o=Yt(n);if(o===Ct||o===Ot||/[[\]+]/.test(o))return"Type the segment to add, in IPA.";if(s<a[e].length){const n=a[e][s];t[n]={top:o,bottom:t[n].bottom,morph:!1,seam:!1}}else t.splice(Qt(t,e),0,{top:o,bottom:Ct,morph:!1,seam:!1});return d(t),""}function p(t,e,s,n,a){if("rank"===e){const e=Kt(t);if(s<0||s>=e.length)return"That segment is not in this row.";if(e.length<2)return"The ancestor would have no segment left.";c(t,s,a||0);const n=Kt(t);return t[n[s]].seam&&s+1<n.length&&(t[n[s+1]].seam=!0),t.splice(n[s],1),d(t),""}const{added:o}=l(t);return s<0||s>=o.length?"That place is not in this row.":(n<o[s].length&&t.splice(o[s][n],1),d(t),"")}function f(t,e,s){const n=Kt(t);return e<0||e>=n.length?"That segment is not in this row.":(t[n[e]].morph=s,"")}function $(t,e,s){const n=Kt(t);return e<0||e>=n.length?"That segment is not in this row.":s&&0===e?"A compound boundary goes between two segments of the ancestor.":(t[n[e]].seam=!!s,"")}function b(t,e,s,n,a){const o=Kt(t);if(e<0||e>=o.length)return"That segment is not in this row.";const r=Yt(s);return r===Ct?u(t,e,n,a):r===Ot||/[[\]+]/.test(r)?"Type the segment in IPA.":(t[o[e]].top=r,"")}function k(t,e,s){const n=t[e];if(!n||n.bottom===Ct)return"There is no segment there to move.";const a=n.bottom,o=n.top===Ot&&n.morph,r=()=>{n.bottom=Ct,n.top===Ot&&(n.morph=!1)};if("rank"===s.kind){const e=Kt(t);if(s.p<0||s.p>=e.length)return"That place is not in this row.";const o=t[e[s.p]];return o===n?"":o.bottom!==Ct?`${o.top} has ${o.bottom} under it already. Drop the segment on an empty cell, or add a column with +.`:(r(),o.bottom=a,d(t),"")}const{added:i}=l(t),{p:u,n:h}=s;if(u<0||u>=i.length)return"That place is not in this row.";if(h<i[u].length){const e=t[i[u][h]];return e===n?"":e.bottom!==Ct?`This row has ${e.bottom} in that column already. Drop the segment on an empty cell, or add a column with +.`:(r(),Object.assign(e,{bottom:a,morph:o}),d(t),"")}return r(),c(t,u,h),t.splice(Qt(t,u),0,{top:Ot,bottom:a,morph:o,seam:!1}),d(t),""}function y(t,e,s,n){const a=t[e];if(!a||a.bottom===Ct)return{msg:"There is no segment there to move."};const{added:o,rank:r}=l(t),i=t=>Math.max(n&&n[t]||0,(o[t]||[]).length),c=(e,s)=>s<o[e].length&&!Vt(t[o[e][s]]);let d,u,h=null;if(a.top===Ot?(d=o.findIndex(t=>t.includes(e)),h=o[d].indexOf(e)):d=r.indexOf(e),s>0)u=null===h?{kind:"added",p:d+1,n:0}:h+1<i(d)?{kind:"added",p:d,n:h+1}:d<r.length?{kind:"rank",p:d}:{kind:"added",p:d,n:h+1};else if(null===h){const t=i(d)-1;u={kind:"added",p:d,n:t>=0&&!c(d,t)?t:i(d)}}else if(h>0)u={kind:"added",p:d,n:h-1};else{if(!(d>0))return{msg:"It is at the start of the word already."};u={kind:"rank",p:d-1}}if("rank"===u.kind){const e=t[r[u.p]];if(e.bottom!==Ct)return{msg:`${e.top} has ${e.bottom} under it: move that first, or add a column with +.`}}else if(c(u.p,u.n))return{msg:`${t[o[u.p][u.n]].bottom} is in the way: move it first, or add a column with +.`};const g=k(t,e,u);if(g)return{msg:g};const m=l(t);return{msg:"",i:"rank"===u.kind?m.rank[u.p]:m.added[u.p][u.n]}}function w(t,e,s,n,a,o){const r=Kt(t);if(e<0||e>=r.length)return"That segment is not in this row.";if(s<0||s>r.length)return"That place is not in this row.";const i=t[r[e]];c(t,e,a||0),c(t,s,n);const{added:u,rank:h}=l(t),g=n<u[s].length?t[u[s][n]]:null,m=g?null:s<h.length?t[h[s]]:null,p=Kt(t);i.seam&&e+1<p.length&&(t[p[e+1]].seam=!0);const f=t.indexOf(i);if((void 0===o?i.bottom!==Ct:o)?t[f]={top:Ot,bottom:i.bottom,morph:!1,seam:!1}:t.splice(f,1),g)Object.assign(g,{top:i.top,morph:i.morph,seam:!1});else{const e=m===i?f:m?t.indexOf(m):t.length;t.splice(e,0,{top:i.top,bottom:Ct,morph:i.morph,seam:!1})}return d(t),""}function v(){try{localStorage.setItem(ee,JSON.stringify({editor:Ee.editor,pass:Ee.pass,queue:Le}))}catch(t){}}function x(){try{const t=JSON.parse(localStorage.getItem(ee))||{};Ee={editor:t.editor||"",pass:t.pass||""},Le=t.queue||[]}catch(t){Le=[]}}async function E(t){const e=await fetch(te,{method:"POST",body:JSON.stringify(t)});if(!e.ok)throw new Error(`${e.status}`);return e.json()}function L(t,e){const s=ie("ia-saved");s.textContent=t,s.classList.toggle("bad",!!e)}async function S(){if(!Se&&Le.length){for(Se=!0;Le.length;){L(1===Le.length?"Saving\u2026":`Saving ${Le.length} pairs\u2026`);const t=Le[0];try{const e=await E({...t,action:"save",pass:Ee.pass,editor:Ee.editor});if(!e.ok)throw new Error(e.error||"refused");Le=Le.filter(e=>e!==t);const s=`${t.sheet}\t${t.key}`,n=Le.some(e=>e.sheet===t.sheet&&e.key===t.key);!n&&t.clear?delete ve[s]:n||(ve[s]={...t,saved:e.saved,editor:Ee.editor}),v(),L(`Saved to Google Sheets at ${(new Date).toTimeString().slice(0,5)}`)}catch(t){return Se=!1,v(),void L(`Not saved (${t.message}). ${Le.length} waiting; they will be sent with your next edit.`,!0)}}Se=!1}}function T(t){const e=`${he.slug}\t${t}${jt}`;return Object.keys(ve).filter(t=>t.startsWith(e)).map(t=>t.slice(e.length))}function A(t){t.checks=T(t.id),t.problem=ve[`${he.slug}\t${t.id}${It}`]||null}function C(t,e){return"checked"===e?!t.checks.length:t.checks.length>0&&!ae.includes(e)&&!t.rows.some(t=>t.again)}function O(t){return t.checks.length?`<span class="ok">\u2713 checked by ${le(t.checks.join(", "))}</span>`:""}function j(){const t={};return Object.keys(ve).forEach(e=>{const s=e.indexOf("\t"),n=e.slice(0,s),a=e.slice(s+1),o=ve[e],r=t[n]||(t[n]=Ae());a.includes(jt)?r.checked.add(a.split(jt)[0]):a.endsWith(It)?r.aside.add(a.slice(0,-It.length)):(o.editor===oe&&r.again.add(a.slice(0,a.lastIndexOf("|"))),"uncertain"===o.status&&r.uncertain++)}),t}function I(){const t=j(),e=e=>{const s=t[e.slug]||Ae();return`${e.sheet} (${de(s.checked.size)} of ${de(e.sets)} sets checked${s.again.size?`, ${de(s.again.size)} ${1===s.again.size?"set":"sets"} to look at again`:""})`},s=ie("ia-sheet");s.options.length===ue.length?ue.forEach((t,n)=>{s.options[n].textContent=e(t)}):s.innerHTML=ue.map(t=>`<option value="${le(t.slug)}">${le(e(t))}</option>`).join(""),he&&(s.value=he.slug),M(t)}function N(){Ce||(Ce=setTimeout(()=>{Ce=0,I()},60))}function M(t){const e=ie("ia-progress"),s=ue.reduce((t,e)=>t+e.sets,0);if(!e||!s)return;let n=0,a=0,o=0,r=0;const i=ue.map(e=>{const s=t[e.slug]||Ae(),i=[...s.checked].filter(t=>!s.aside.has(t)).length;return n+=i,a+=s.aside.size,o+=s.again.size,r+=s.uncertain,{s:e,c:i,a:s.aside.size}}),l=n+a,c=Math.max(0,s-l),d=(t,e=s)=>{const n=100*t/e;return t&&n<.1?"<0.1%":`${n.toFixed(1)}%`},u=(t,e,n)=>e?`<span class="${t}" style="width:${(100*e/s).toFixed(3)}%" title="${n}: ${de(e)} sets, ${d(e)}"></span>`:"",h=(t,e,s)=>`${de(t)} ${1===t?e:s}`,g=e.querySelector("details")&&e.querySelector("details").open;e.innerHTML=`<div class="ia-tally-head"><b>All sheets</b><span>${de(l)} of ${de(s)} sets \xb7 ${d(l)}</span></div><div class="ia-bar" role="img" aria-label="${de(n)} sets checked, ${de(a)} marked as problematic, ${de(c)} to check, of ${de(s)}">`+u("ia-done",n,"Checked")+u("ia-aside",a,"Marked as problematic")+`<span class="ia-left" title="To check: ${de(c)} sets, ${d(c)}"></span></div>`+`<p><span class="ia-pk"><span class="ia-key ia-done"></span>${de(n)} checked</span>`+`<span class="ia-pk"><span class="ia-key ia-aside"></span>${de(a)} marked as problematic</span>`+`<span class="ia-pk"><span class="ia-key ia-left"></span>${de(c)} to check</span></p>`+`<p>${h(o,"set","sets")} to look at again \xb7 ${h(r,"row","rows")} uncertain</p>`+`<details${g?" open":""}><summary>By sheet</summary><table><thead><tr><th scope="col">Sheet</th><th scope="col">Checked</th><th scope="col">Problematic</th><th scope="col">Sets</th></tr></thead><tbody>`+i.map(({s:t,c:e,a:s})=>`<tr><td>${le(t.sheet)}</td><td>${de(e)}</td><td>${de(s)}</td><td>${de(t.sets)}</td></tr>`).join("")+"</tbody></table></details>",e.hidden=!1}function D(){const t=ge.filter(t=>t.checks.length).length,e=ge.filter(t=>t.problem).length;let s=0;ge.forEach(t=>{s+=t.rows.filter(t=>"uncertain"===t.status).length});const n=ge.filter(t=>t.rows.some(t=>t.again)).length;ie("ia-done").textContent=`${de(t)} of ${de(ge.length)} sets checked \xb7 ${de(e)} ${1===e?"set":"sets"} marked as problematic \xb7 ${de(s)} ${1===s?"row":"rows"} uncertain`+(n?` \xb7 ${de(n)} ${1===n?"set":"sets"} to look at again`:"")}function P(t,e){const s=Ee.editor.replace(/\|/g," "),n=`${t.id}${jt}${s}`,a={sheet:he.slug,key:n,row:0,anc:"",ref:"",morph:"",status:"checked",note:""};e?ve[`${he.slug}\t${n}`]={...a,editor:Ee.editor,saved:(new Date).toISOString()}:(a.clear=!0,delete ve[`${he.slug}\t${n}`]),A(t),Le=Le.filter(t=>!(t.sheet===a.sheet&&t.key===a.key)),Le.push(a),v(),S()}function q(t,e){const s=me.findIndex(e=>e.set===t);s>=0&&(me.splice(s,1),s<pe&&pe--),e.remove();const n=me.reduce((t,e)=>t+e.rows.length,0);ie("ia-count").textContent=`${de(n)} forms in ${de(me.length)} sets`,!ie("ia-sets").querySelector("section.set")&&pe<me.length&&ft()}function R(t,e){const s=`${t.id}${It}`,n={sheet:he.slug,key:s,row:0,anc:"",ref:"",morph:"",status:"problem set",note:""};e?ve[`${he.slug}\t${s}`]={...n,editor:Ee.editor,saved:(new Date).toISOString()}:(n.clear=!0,delete ve[`${he.slug}\t${s}`]),A(t),Le=Le.filter(t=>!(t.sheet===n.sheet&&t.key===n.key)),Le.push(n),v(),S(),N()}function z(t,e,s){if(!e.length)return;X(e),e.forEach(t=>{const e=String(t.note||"");e.split("; ").includes(Oe)||(t.note=e?`${e}; ${Oe}`:Oe),rt(t)}),D(),L(`${e.length} ${1===e.length?"row":"rows"} marked as looked at again`);const n=ie("ia-status").value,a="again"===n?!t.rows.some(t=>t.again):C(t,n);s&&a?q(t,s):B(t)}function H(t){const e=ve[`${he.slug}\t${t.key}`];t.cells=s(...e?i(e.anc,e.ref):[t.base[0],t.base[1]]),t.morph=e?e.morph:t.base[2],t.status=e?e.status:t.base[3],t.note=e?e.note:t.base[4],t.edited=e?`${e.editor||""} ${String(e.saved||"").slice(0,16)}`.trim():"",t.again=!(!e||e.editor!==oe),t.baseRanks=s(t.base[0],t.base[1]).filter(t=>t.top!==Ot),U(t)}function U(t){t.ranks=[],t.cells.forEach((e,s)=>{e.top!==Ot&&t.ranks.push(s)})}function F(t,e){const s=me.find(e=>e.set===t.set);s&&(e.closest("section.set").outerHTML=pt(s))}function G(t,e){const s=[...ie("ia-sets").querySelectorAll("tr[data-key]")].find(e=>e.dataset.key===t.key);if(!s)return;const n=[...s.querySelectorAll("input.cell")],a=n.find(t=>+t.dataset.i===e)||n.filter(t=>+t.dataset.i<e).pop()||n[0];a&&(a.focus(),a.select())}function X(t){je.push((Array.isArray(t)?t:[t]).map(t=>[t,JSON.stringify({cells:t.cells,morph:t.morph,status:t.status,note:t.note})])),je.length>200&&je.shift()}function _(){const t=je.pop();if(!t)return void L("Nothing left to take back.",!0);const e=new Set;t.forEach(([t,s])=>{Object.assign(t,JSON.parse(s)),U(t),rt(t),e.add(t.set)}),e.forEach(B)}function B(t){const e=me.find(e=>e.set===t),s=[...ie("ia-sets").querySelectorAll("section.set")].find(e=>e.dataset.set===t.id);e&&s&&(s.outerHTML=pt(e))}function J(t){delete t.want,B(t)}function Y(t){const e=s(t.base[0],t.base[1]),n=e.length===t.cells.length&&t.cells.every((t,s)=>e[s].morph===t.morph&&e[s].top===t.top);t.morph=n?t.base[2]:t.cells.some(t=>t.morph)?(t.base[2]?t.base[2]+"; ":"")+"edited by hand":""}function K(t,e){t.cells[e].morph=!t.cells[e].morph,Y(t)}function W(t,e,s){return t.rows.filter(t=>t.ranks.length>e&&t.cells[t.ranks[e]].top===s)}function V(t,e,s){const n=W(t,e,s);if(!n.length)return;const a=!n.every(t=>t.cells[t.ranks[e]].morph);X(n),n.forEach(t=>{f(t.cells,e,a),Y(t),rt(t)}),L(`${s} ${a?"marked":"unmarked"} as morphology in ${n.length} ${1===n.length?"row":"rows"}`),B(t)}function Q(t,e,s,n){const a=t.rows.filter(t=>t.ranks.length===n.length&&t.ranks.every((e,s)=>t.cells[e].top===n[s]));if(!a.length)return;const o=h(a[0].cells.map(t=>({...t})),e,s);if(o)return void L(o,!0);X(a),a.forEach(t=>{h(t.cells,e,s),U(t),Y(t),rt(t)});const r=e<n.length?`before ${n[e]}`:`after ${n[n.length-1]}`;L(`${Yt(s)} added to the ancestor ${r} in ${a.length} ${1===a.length?"row":"rows"}, with a gap under it; type the reflexes in, or click an added segment to move it in. U takes it back`),J(t)}function Z(t,e){return t.rows.filter(t=>t.ranks.length===e.length&&t.ranks.every((s,n)=>t.cells[s].top===e[n]))}function tt(t,e,s,n,a){const o=Z(t,a);if(!o.length)return;const r=m(o[0].cells.map(t=>({...t})),e,s,n);r?L(r,!0):(X(o),o.forEach(t=>{m(t.cells,e,s,n),U(t),Y(t),rt(t)}),L(`${Yt(n)} put in the ancestor in ${o.length} ${1===o.length?"row":"rows"}; segments in that column stand under it, the other rows have a gap. U takes it back`),J(t))}function et(t,e,s,n,a){const o=Z(t,a);if(!o.length)return;if("rank"===e&&a.length<2)return void L("The ancestor would have no segment left.",!0);const r=o.filter(t=>"rank"===e||n<l(t.cells).added[s].length);if(!r.length)return;const i="rank"===e?Ie(r,s):0;X(r),r.forEach(t=>{p(t.cells,e,s,n,i),U(t),Y(t),rt(t)}),L(`Column deleted in ${r.length} ${1===r.length?"row":"rows"}; the segments in it are gone, so those rows no longer spell their cited form. U takes it back`),J(t)}function st(t,e,s,n){const a=W(t,e,s);if(!a.length)return;const o=$(a[0].cells.map(t=>({...t})),e,n);o?L(o,!0):(X(a),a.forEach(t=>{$(t.cells,e,n);const s=String(t.morph||"").split("; ").filter(t=>t&&"compound"!==t);t.cells.some(t=>t.seam)&&String(t.base[2]||"").split("; ").includes("compound")&&s.unshift("compound"),t.morph=s.join("; "),rt(t)}),L(`Compound boundary before ${s} ${n?"put in":"taken away"} in ${a.length} ${1===a.length?"row":"rows"}; U takes it back`),B(t))}function nt(t,e,s,n){const a=W(t,e,s);if(!a.length)return;const o=Yt(n);if(o===s)return;if(o===Ct)return void ot(t,e,s);const r=b(a[0].cells.map(t=>({...t})),e,n);if(r)return L(r,!0),void B(t);X(a),a.forEach(t=>{b(t.cells,e,n),Y(t),rt(t)}),L(`${s} changed to ${o} in the ancestor in ${a.length} ${1===a.length?"row":"rows"}; U takes it back`),J(t)}function at(t,e,s,n,a,o){const r=Z(t,a);if(!r.length)return;const i=Ie(r,e),l=Ne(r,e),c=w(r[0].cells.map(t=>({...t})),e,s,n,i,l);c?L(c,!0):(X(r),r.forEach(t=>{w(t.cells,e,s,n,i,l),U(t),Y(t),rt(t)}),L(`${o} moved in the ancestor in ${r.length} ${1===r.length?"row":"rows"}: segments in that column stand under it, and what stood under it stays in a column of its own. U takes it back`),J(t))}function ot(t,e,s){const n=W(t,e,s);if(!n.length)return;if(n.some(t=>t.ranks.length<2))return void L("The ancestor would have no segment left.",!0);const a=Ie(n,e),o=Ne(n,e);X(n),n.forEach(t=>{u(t.cells,e,a,o),U(t),Y(t),rt(t)}),L(`${s} taken out of the ancestor in ${n.length} ${1===n.length?"row":"rows"}; press U to take it back`),J(t)}function rt(t){const[e,s]=n(t.cells),a=e===t.base[0]&&s===t.base[1]&&t.status===t.base[3]&&t.note===t.base[4],o={sheet:he.slug,key:t.key,row:t.n+2,anc:e,ref:s,morph:t.morph,status:t.status,note:t.note};a&&(o.clear=!0,o.morph=t.base[2],t.morph=t.base[2]),t.edited=a?"":`${Ee.editor} ${(new Date).toISOString().slice(0,16)}`.trim(),t.again=!1,delete ve[`${he.slug}\t${t.key}`],a||(ve[`${he.slug}\t${t.key}`]={...o,editor:Ee.editor,saved:(new Date).toISOString()}),Le=Le.filter(t=>!(t.sheet===o.sheet&&t.key===o.key)),Le.push(o),v(),S(),N()}function it(t,e){const s=le(t.cells[e].bottom);return`<button class="gp" type="button" data-i="${e}" data-side="left" aria-label="Move ${s} one column left" title="One column left">\u2190</button><button class="gsel" type="button" data-i="${e}" title="Pick ${s}: the arrow keys move it">${s}</button><button class="gp" type="button" data-i="${e}" data-side="right" aria-label="Move ${s} one column right" title="One column right">\u2192</button>`}function lt(t,e){const s="=>"===t[e].bottom?1:-1;for(let n=e+s;n>=0&&n<t.length;n+=s){const e=t[n].bottom;if(e!==Ct&&!Ht(e)&&!Gt(e))return n}return-1}function ct(t,e){const s=Ut(t[e].bottom),n=s.right?1:-1;let a=e+n;for(;a>=0&&a<t.length&&Ut(t[a].bottom)&&Ut(t[a].bottom).right===s.right;)a+=n;if(a<0||a>=t.length)return-1;const o=t[a].bottom;return t[a].top===Ot||o===Ct||Ht(o)||Gt(o)?-1:a}function dt(t,e){const s=t[e].bottom,n=Ft(s),a=Gt(s),o=Ut(s);if(o){const s=ct(t,e);return{text:o.right?`${o.seg}\u203a`:`\u2039${o.seg}`,cls:"sp",tip:s<0?"split, but there is no neighboring segment that continues an ancestor segment":`split from the neighboring segment ${t[s].bottom}: both continue ${t[s].top}`}}if(Ht(s)){const n=lt(t,e);return{text:"=>"===s?"\u203a":"\u2039",cls:"mg",tip:n<0?"merged, but there is no neighboring segment":`merged with the neighboring segment ${t[n].bottom} (coalescence)`}}if(n)return{text:n.seg,cls:"mv"+(n.seg!==t[e].top?" c":""),tip:`site of metathesis: ${n.seg} continues ${t[e].top} and stands where the row has \u21b7`};if(a){const e=t.find(t=>{const e=Ft(t.bottom);return e&&e.n===a.n});return{text:e?`\u21b7${Ft(e.bottom).seg}`:"\u21b7",cls:"ld",tip:e?`site of metathesized segment: ${Ft(e.bottom).seg}, from ${e.top}`:"site of a metathesized segment, but the row marks no site of metathesis"}}return null}function ut(t,e){const s=t.cells[e],n=s.bottom===Ct,a=t.baseRanks[t.ranks.indexOf(e)],o=!a||a.bottom!==s.bottom||a.morph!==s.morph,r=dt(t.cells,e),i=["seg",r?r.cls:n?"lost":s.bottom!==s.top?"c":"",Pe(t.cells,e)?"mgh":"",s.morph?"m":"",s.seam?"seam":"",o?"fix":"",De(t,e)?"picked":""].join(" "),l=[r?r.tip:"",o&&a?`first alignment: ${a.bottom}${a.morph?" (morphology)":""}`:""].filter(Boolean),c=l.length?` title="${le(l.join("; "))}"`:"";let d=le(r?r.text:n?Ct:s.bottom);return ke&&!ye&&(d=`<input class="cell" data-i="${e}" value="${le(n?"":s.bottom)}" aria-label="Reflex of ${le(s.top)}">`),ke&&ye&&(d=`<button class="mk" type="button" data-i="${e}" aria-pressed="${s.morph}">${le(n?Ct:s.bottom)}</button>`),ke&&we&&!n?d=it(t,e):ke&&we&&(d=le(Ct)),`<td class="${i}" data-i="${e}"${c}>${d}</td>`}function ht(t){return l(t.cells)}function gt(t,e,s,n,a){const o=s?"add":"add plain";void 0!==e&&Vt(t.cells[e])&&(e=void 0);const r=`data-slot="${n}" data-n="${a}"${void 0===e?"":` data-i="${e}"`}`;if(void 0===e)return!ke||ye||we?`<td class="seg ${o} none" ${r}>${Ct}</td>`:`<td class="seg ${o} none" ${r}><input class="cell slotin" data-slot="${n}" data-n="${a}" data-green="${s?1:0}" value="" aria-label="Add a segment to this row here"></td>`;const i=le(t.cells[e].bottom);if(ke&&we)return`<td class="seg ${o}${De(t,e)?" picked":""}" ${r}>${it(t,e)}</td>`;if(ke&&ye)return`<td class="seg ${o}" ${r}><button class="mk" type="button" data-i="${e}" aria-pressed="${t.cells[e].morph}">${i}</button></td>`;if(ke)return`<td class="seg ${o}" ${r}><input class="cell" data-i="${e}" value="${i}" aria-label="Segment the ancestor lacks"></td>`;const l=dt(t.cells,e);return l?`<td class="seg ${o} ${l.cls}" ${r} title="${le(l.tip)}">${le(l.text)}</td>`:`<td class="seg ${o}${Pe(t.cells,e)?" mgh":""}" ${r}>${i}</td>`}function mt(t,e,s){const n=/excluded/.test(t.status);let a=`<tr class="${n?"ex":""}" data-key="${le(t.key)}">`;a+=`<td class="lang">${le(t.language)}</td><td class="form">${le(t.form)}</td>`;const{added:o,rank:r}=ht(t);e.forEach((n,i)=>{for(let e=0;e<n;e++)a+=gt(t,o[i]?o[i][e]:void 0,s[i][e],i,e);i<r.length?a+=ut(t,r[i]):i<e.length-1&&(a+="<td></td>")});const i=_t.test(t.base_language)&&t.cells.some(t=>Ht(t.bottom)&&Bt(t.top)),l=(t.status&&"machine"!==t.status?`<span class="tag ${le(t.status.split(" ")[0])}">${le(t.status)}</span>`:"")+(i?'<span class="tag nogem" title="This script does not write double consonants, so the single consonant may stand for a geminate">script writes no geminates</span>':"")+(t.again?'<span class="tag again">look again</span>':"");return a+=`<td class="where">${le(t.rule())}${l}${t.details?` <span class="det">${le(t.details)}</span>`:""}${t.edited?` <span class="det">edited ${le(t.edited)}</span>`:""}${be(t.att,"det")}</td>`,ke?a+='<td class="tools">'+(t.again?'<button class="lookedagain" type="button" title="Save this row as it stands, under your name">looked at again</button> ':"")+`<label><input class="exclude" type="checkbox"${n?" checked":""}> exclude</label> `+`<label><input class="uncertain" type="checkbox"${"uncertain"===t.status?" checked":""}> uncertain</label>`+`<input class="note" type="text" placeholder="note" aria-label="Note" value="${le(t.note)}"></td>`:t.note&&(a+=`<td class="where">${le(t.note)}</td>`),a+"</tr>"}function pt(t){const{set:e,rows:s}=t,n=s[0],a=n.ranks.map(t=>n.cells[t]),o=a.map((t,e)=>s.every(t=>t.cells[t.ranks[e]]&&t.cells[t.ranks[e]].morph)),r=a.map((t,s)=>e.want&&e.want[s]||0).concat([e.want&&e.want[a.length]||0]);s.forEach(t=>{ht(t).added.forEach((t,e)=>{e<r.length&&(r[e]=Math.max(r[e],t.length))}),t.slots=r});const i=r.map(t=>Array(t).fill(!1));s.forEach(t=>{t.greens=i,ht(t).added.forEach((e,s)=>e.forEach((e,n)=>{s<i.length&&t.cells[e].morph&&(i[s][n]=!0)}))});let l=`<section class="set" data-set="${le(e.id)}"><h3>${le(e.head||a.map(t=>t.top).join(""))}`;e.gloss&&e.gloss!==e.head&&(l+=` <span class="gl">\u2018${le(e.gloss)}\u2019</span>`);const c=e.rows.filter(t=>"uncertain"===t.status).length;if(l+=` <span class="id">${le(e.id)}, ${s.length} of ${e.rows.length} ${1===e.rows.length?"form":"forms"}${c?`, ${c} uncertain`:""}</span>`,l+=be(e.att,"id"),ke){const t=e.checks.includes(Ee.editor.replace(/\|/g," "));l+=` <label class="chk"><input class="setcheck" type="checkbox" data-id="${le(e.id)}"${t?" checked":""}> I checked this set</label>`,l+=` <label class="chk2"><input class="setproblem" type="checkbox" data-id="${le(e.id)}"${e.problem?" checked":""}> mark as problematic</label>`,e.rows.some(t=>t.again)&&(l+=` <label class="chk2"><input class="setagain" type="checkbox" data-id="${le(e.id)}"> looked at again</label>`)}e.learned&&(l+='<span class="tag learned">probable learned form</span>'),l+=`<span class="oks">${O(e)}</span>`,e.problem&&(l+=`<span class="tag excluded">marked as problematic${e.problem.editor?` by ${le(e.problem.editor)}`:""}</span>`),l+="</h3>",l+='<table><thead><tr class="anc"><th class="lang" scope="col">Language</th><th class="form" scope="col">As cited</th>';const d=(t,e)=>`<button class="cdel" type="button" ${t} aria-label="Delete ${e} in every row of this set" title="Delete ${e} in every row of this set">\u232b</button>`,u=ke&&!ye&&!we,h=(t,e)=>`<button class="cadd${t===a.length?" after":""}" type="button" data-slot="${t}" aria-label="Insert an empty column ${e}" title="Insert an empty column ${e}">+</button>`;return r.forEach((t,e)=>{for(let s=0;s<t;s++){const t=ke&&we?`<button class="aput" type="button" data-slot="${e}" data-n="${s}" aria-label="Put an ancestor segment in this column" title="Put an ancestor segment in this column">+</button>`+d(`data-kind="added" data-slot="${e}" data-n="${s}"`,"this column and its segments"):u?`<input class="aslot" data-slot="${e}" data-n="${s}" value="" placeholder="${Ct}" aria-label="Put an ancestor segment over this column, in every row of this set" title="Type an ancestor segment to put over this column">`:Ct;l+=`<th class="add${i[e][s]?"":" plain"}" scope="col" data-slot="${e}" data-n="${s}">${t}</th>`}if(e<a.length){const t=[o[e]?"m":"",a[e].seam?"seam":""].join(" ").trim(),s=le(a[e].top);let n=s;if(u&&(n=h(e,`before ${s}`)+`<input class="acell" data-k="${e}" data-seg="${s}" value="${s}" aria-label="Ancestor segment ${s}, changed in every row of this set" title="Change ${s} in every row of this set; empty it to take it out">`+(e===a.length-1?h(e+1,`after ${s}`):"")),ke&&ye){n=(0===e?"":a[e].seam?`<button class="aseam on" type="button" data-k="${e}" data-seg="${s}" data-on="0" aria-label="Take away the compound boundary before ${s} in every row of this set" title="Take away the compound boundary before ${s}">\xd7</button>`:`<button class="aseam" type="button" data-k="${e}" data-seg="${s}" data-on="1" aria-label="Put a compound boundary before ${s} in every row of this set" title="Put a compound boundary before ${s}">|</button>`)+`<button class="amk" type="button" data-k="${e}" data-seg="${s}" aria-pressed="${o[e]}" title="Mark or unmark ${s} as morphology in every row of this set">${s}</button>`}else if(ke&&we){const t=(t,e)=>`<button class="aadd" type="button" data-pos="${t}" aria-label="Add a segment to the ancestor ${e}" title="Add a segment to the ancestor ${e}">+</button>`;n=t(e,`before ${s}`)+s+(a.length>1?`<button class="adel" type="button" data-k="${e}" data-seg="${s}" aria-label="Take ${s} out of the ancestor in every row of this set" title="Take ${s} out of the ancestor; what stands under it stays">\xd7</button>`+d(`data-kind="rank" data-slot="${e}" data-n="0"`,`the column of ${s}, with what stands under it,`):"")+(e===a.length-1?t(e+1,`after ${s}`):"")}l+=`<th scope="col"${t?` class="${t}"`:""} data-k="${e}" data-seg="${s}">${n}</th>`}}),l+='<th class="where" scope="col">Morphology, status, source</th>'+(ke?'<th class="where" scope="col">Edit</th>':"")+"</tr></thead><tbody>",s.forEach(t=>{l+=mt(t,r,i)}),l+"</tbody></table></section>"}function ft(){let t="",e=0,s=pe;for(;s<me.length&&s<pe+se&&e<ne;s++)t+=pt(me[s]),e+=me[s].rows.length;ie("ia-sets").insertAdjacentHTML("beforeend",t),pe=s,ie("ia-more").hidden=pe>=me.length}function $t(){if(!he)return;const t=ce(ie("ia-q").value.trim()),e=ie("ia-lang").value,s=ie("ia-status").value,n=ie("ia-morph").value;me=[];let a=0;ge.forEach(o=>{if("problem"===s?!o.problem:o.problem&&"again"!==s)return;if(C(o,s))return;const r=o.checks.length&&"checked"!==s&&!ae.includes(s);if("learned"===s&&!o.learned)return;const i=t&&o.f.includes(t),l=o.rows.filter(a=>{if(e&&a.base_language!==e)return!1;if("uncertain"===a.status&&"uncertain"!==s&&"edited"!==s&&"again"!==s)return!1;if("edited"===s&&!a.edited)return!1;if("again"===s&&!a.again)return!1;if("marks"===s&&!a.cells.some(t=>Xt(t.bottom)))return!1;if(s&&!["edited","checked","problem","learned","again","marks"].includes(s)&&!a.status.startsWith(s))return!1;const o=a.cells.some(t=>t.morph);return!("yes"===n&&!o)&&(("no"!==n||!o)&&(!(n&&!["yes","no"].includes(n)&&!a.morph.includes(n))&&(!t||i||a.f.includes(t))))});r&&!l.some(t=>t.again)||l.length&&(me.push({set:o,rows:l}),a+=l.length)});const o=ie("ia-sort").value,r=t=>t.rows.some(t=>t.again)?0:1;me.sort((t,e)=>r(t)-r(e)||("a"===o?t.set.f<e.set.f?-1:t.set.f>e.set.f?1:0:e.rows.length-t.rows.length)),ie("ia-count").textContent=`${de(a)} forms in ${de(me.length)} sets`,ie("ia-sets").innerHTML=me.length?"":'<div class="empty">No forms match these filters.</div>',pe=0,ft()}async function bt(t){const e=ue.find(e=>e.slug===t)||ue[0];he=e,ie("ia-sheet").value=e.slug;try{history.replaceState(null,"",`#${e.slug}`)}catch(t){}ie("ia-sets").innerHTML=`<div class="empty">Loading ${de(e.rows)} rows\u2026</div>`,ie("ia-more").hidden=!0;const s=await fetch(`${Zt}${e.slug}.json`);if(!s.ok)throw new Error(`${s.status} ${s.statusText}`);const n=await s.json();$e={where:n.where||{},cited:n.cited||{},heads:n.heads||{},notes:n.att_notes||[]};const a=new Map;Te.clear();const o={},r={};n.rows.forEach((t,e)=>{const s=t[0],n=s.lastIndexOf("|"),i=s.slice(0,n);let l=a.get(i);l||(l={id:i,head:t[3],gloss:t[1],rows:[],att:$e.heads[i]||null},a.set(i,l));const c=t[2].split("#")[0];t[9].includes(re)&&(l.learned=!0);const d=t[9].replace(new RegExp(`(^|; )${re}(?=;|$)`),""),u={key:s,n:e,set:l,language:t[2],base_language:c,form:t[4],base:[t[5],t[6],t[7],t[8],t[10]],details:d,f:ce(`${t[2]} ${t[4]}`),att:$e.cited[s]||$e.where[t[2]]||null,rule:function(){return this.morph}};H(u),o[c]=(o[c]||0)+1,t[7].split("; ").forEach(t=>{t&&(r[t]=(r[t]||0)+1)}),l.rows.push(u),Te.set(s,u)}),ge=[...a.values()],ge.forEach(t=>{t.f=ce(`${t.head} ${t.gloss} ${t.id}`),A(t)}),D(),ie("ia-lang").innerHTML='<option value="">all languages</option>'+Object.keys(o).sort().map(t=>`<option value="${le(t)}">${le(t)} (${de(o[t])})</option>`).join(""),ie("ia-morph").innerHTML='<option value="">all forms</option><option value="yes">with morphology marked</option><option value="no">without</option>'+Object.keys(r).sort((t,e)=>r[e]-r[t]).slice(0,30).map(t=>`<option value="${le(t)}">${le(t)} (${de(r[t])})</option>`).join(""),kt(),ie("ia-about").textContent=`${de(e.rows)} pairs in ${de(e.sets)} sets, ${de(e.languages)} language labels; ${de(e.marked)} pairs have morphology marked, ${de(e.reviewed)} were reviewed.`,$t()}function kt(){const t=he&&xe[he.slug];ie("ia-open").hidden=!t,t&&(ie("ia-open").href=t)}async function yt(){if(te){try{const t=await fetch(te),e=await t.json();ve={},(e.changes||[]).forEach(t=>{ve[`${t.sheet}\t${t.key}`]=t})}catch(t){L("Could not read the saved edits from Google Sheets. Reload to try again.",!0)}Le.forEach(t=>{t.clear?delete ve[`${t.sheet}\t${t.key}`]:ve[`${t.sheet}\t${t.key}`]={...t,editor:Ee.editor,saved:"not yet saved"}})}}async function wt(){x();const t=await fetch(`${Zt}index.json`);if(!t.ok)throw new Error(`${t.status} ${t.statusText}`);ue=(await t.json()).sort((t,e)=>t.sets-e.sets),ie("ia-edit").disabled=!te,te||(ie("ia-edit").title="Saving to Google Sheets is not switched on yet"),await yt(),I(),await bt(decodeURIComponent(location.hash.slice(1))),Le.length&&S()}function vt(t){ke=t,ye=!1,we=!1,ie("ia-gap").setAttribute("aria-pressed","false"),ie("ia-edit").setAttribute("aria-pressed",t?"true":"false"),ie("ia-editbar").hidden=!t,ie("ia-brush").setAttribute("aria-pressed","false"),$t()}function xt(t,e){
-ye=t,we=e,e||(Me=null),ie("ia-brush").setAttribute("aria-pressed",ye?"true":"false"),ie("ia-gap").setAttribute("aria-pressed",we?"true":"false"),[...ie("ia-sets").querySelectorAll("section.set")].forEach(t=>{const e=me.find(e=>e.set.id===t.dataset.set);e&&(t.outerHTML=pt(e))}),L(ye?"Morphology mode: click a segment, or an ancestor letter for the whole set; \xd7 on a vertical line takes the compound boundary away (M or Esc to leave)":we?"Gap mode: \u2190 \u2192 move a segment one column at a time (or click it, then the arrow keys); \xd7 takes an ancestor segment out (G or Esc to leave)":"Typing mode: drag a segment to move it, + at the top adds an empty column")}function Et(t,e,s,n){X(t);const a=t.cells[e]?t.cells[e].bottom:"",o=y(t.cells,e,s,t.slots);if(o.msg)return je.pop(),void L(o.msg,!0);U(t),rt(t),Me={key:t.key,i:o.i},F(t,n),Lt(),L(`${a} moved one column ${s<0?"left":"right"}; U takes it back`)}function Lt(){if(!Me)return;const t=[...ie("ia-sets").querySelectorAll("tr[data-key]")].find(t=>t.dataset.key===Me.key),e=t&&t.querySelector(`button.gsel[data-i="${Me.i}"]`);e&&e.focus({preventScroll:!0})}function St(t){if(!ke||!t.closest)return null;if(t.closest("button.cadd, button.aseam, button.aadd, button.adel, button.aput, button.cdel, input.anew, input.slotin, input.aslot, td.tools"))return null;const e=t.closest("td.seg");if(e){const t=e.closest("tr[data-key]"),s=t&&Te.get(t.dataset.key),n=void 0===e.dataset.i?NaN:+e.dataset.i;return s&&!Number.isNaN(n)&&s.cells[n]&&s.cells[n].bottom!==Ct?{kind:"reflex",el:e,pair:s,i:n,label:s.cells[n].bottom}:null}const s=t.closest("tr.anc th[data-k]");if(s){const t=me.find(t=>t.set.id===s.closest("section.set").dataset.set);return t?{kind:"ancestor",el:s,hit:t,k:+s.dataset.k,label:s.dataset.seg}:null}return null}function Tt(t,e,s){const n=document.elementFromPoint(e,s);if(!n||!n.closest)return null;if("reflex"===t.kind){const e=n.closest("td.seg");if(!e||e.closest("tr")!==t.el.closest("tr"))return null;if(void 0!==e.dataset.slot)return{el:e,target:{kind:"added",p:+e.dataset.slot,n:+e.dataset.n}};if(void 0===e.dataset.i)return null;const s=+e.dataset.i,a=t.pair.ranks.indexOf(s);return a<0?null:{el:e,target:{kind:"rank",p:a},full:s!==t.i&&t.pair.cells[s].bottom!==Ct}}const a=n.closest("tr.anc th.add[data-slot]");return a&&a.closest("section.set")===t.el.closest("section.set")?{el:a,target:{p:+a.dataset.slot,n:+a.dataset.n}}:null}function At(t){t.ghost&&t.ghost.remove(),t.over&&t.over.classList.remove("dropok","dropno"),t.source.el.classList.remove("dragfrom"),document.body.classList.remove("ia-dragging")}const Ct="-",Ot="\xb7",jt="|#checked:",It="|#problem",Nt="\u02d0",Mt="aeiouy\xe6\xf8\u0153\u025b\u0254\u0259\u0250\u0268\u0289\u026f\u0251\u0252\u028c\u026a\u028a\u0264\u0275\u0258\u025c\u025e\u027f\u0285\u025a",Dt=new Set(["m","n","\u0273","\u014b","\u0272"]),Pt=new Set([...Dt,"r","l","\u027e","\u026d","\u027d","\u0279","\u027b","\u028b","v","w","j","y"]),qt=t=>t.length>1&&"+"===t[0]?t.slice(1):t,Rt=t=>t.length>1&&"+"===t[0],zt=t=>t.replace(/[\u0361\u035c]/g,""),Ht=t=>"="===t||"=>"===t,Ut=t=>{const e=Ht(t)?null:/^=(>?)(.+)$/.exec(String(t));return e?{right:">"===e[1],seg:e[2]}:null},Ft=t=>{const e=/^~([0-9]*)(.+)$/.exec(String(t));return e?{n:e[1],seg:e[2]}:null},Gt=t=>{const e=String(t);return"^"===e[0]&&/^[0-9]*$/.test(e.slice(1))?{n:e.slice(1)}:null},Xt=t=>Ht(t)||!!Ft(t)||!!Gt(t)||!!Ut(t),_t=/^(Ashokan Prakrit|Gandhari|Kharoshthi Inscriptions|Niya Prakrit)/,Bt=t=>"-"!==t&&"\xb7"!==t&&""!==t&&!Xt(t)&&!a(t),Jt=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u02b0\u02b1\u02d0\u02d1]/g,""),Yt=t=>{const e=String(t).normalize("NFC").trim();if(""===e||"\u2013"===e||"\u2014"===e)return Ct;const s=e.replace(/\s+/g,"").replace(/g/g,"\u0261"),n=s.match(/^(.+?)\1([\u02b0\u02b1]?)$/u);return n&&Bt(n[1])&&!n[1].includes(Nt)&&!/[[\]+\xb7-]/.test(n[1])?n[1]+n[2]+Nt:s},Kt=t=>t.reduce((t,e,s)=>e.top!==Ot?t.concat(s):t,[]),Wt=()=>({top:Ot,bottom:Ct,morph:!1,seam:!1}),Vt=t=>!!t&&t.top===Ot&&t.bottom===Ct,Qt=(t,e)=>{const s=Kt(t);return e<s.length?s[e]:t.length};if("undefined"==typeof document)return void(module.exports={parseCells:t,renderCells:e,parsePair:s,renderPair:n,clean:Yt,longPair:i,rankList:Kt,deleteAncestor:u,markAncestor:f,insertAncestor:h,layoutOf:l,insertReflex:g,ancestorIntoColumn:m,deleteColumn:p,renameAncestor:b,moveReflex:k,moveAncestor:w,pad:c,tidy:d,isFiller:Vt,setSeam:$,stepReflex:y});const Zt=document.currentScript.src.replace(/viewer\.js.*$/,"data/"),te=window.INDIC_CONFIG&&window.INDIC_CONFIG.endpoint||"",ee="indic-alignments-v1",se=25,ne=300,ae=["edited","uncertain","learned","again","marks"],oe="automatically",re="probable learned form",ie=t=>document.getElementById(t),le=t=>String(t).replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[t])),ce=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\u02b0/g,"h").toLowerCase(),de=t=>Number(t).toLocaleString("en-US");let ue=[],he=null,ge=[],me=[],pe=0,fe=null,$e={where:{},cited:{},heads:{},notes:[]};const be=(t,e)=>{if(!t)return"";const s=[t[0],t[1]].filter(Boolean).join(", ");return s?` <span class="${e} att" title="${le($e.notes[t[2]]||"")}">${le(s)}</span>`:""};let ke=!1,ye=!1,we=!1,ve={},xe={},Ee={editor:"",pass:""},Le=[],Se=!1;const Te=new Map,Ae=()=>({checked:new Set,aside:new Set,again:new Set,uncertain:0});let Ce=0;const Oe="looked at again",je=[],Ie=(t,e)=>Math.max(0,...t.map(t=>(l(t.cells).added[e]||[]).length)),Ne=(t,e)=>t.some(t=>t.cells[t.ranks[e]]&&t.cells[t.ranks[e]].bottom!==Ct);let Me=null;const De=(t,e)=>ke&&we&&Me&&Me.key===t.key&&Me.i===e,Pe=(t,e)=>t.some((s,n)=>Ht(s.bottom)&&lt(t,n)===e||Ut(s.bottom)&&ct(t,n)===e);ie("ia-sheet").addEventListener("change",t=>{bt(t.target.value).catch(t=>{ie("ia-sets").innerHTML=`<div class="empty">The sheet could not be loaded (${le(t.message)}).</div>`})}),ie("ia-q").addEventListener("input",()=>{clearTimeout(fe),fe=setTimeout($t,180)}),["ia-lang","ia-status","ia-morph","ia-sort"].forEach(t=>ie(t).addEventListener("change",$t)),ie("ia-more").addEventListener("click",ft),ie("ia-edit").addEventListener("click",()=>{ke?vt(!1):(ie("ia-editor").value=Ee.editor,ie("ia-pass").value=Ee.pass,ie("ia-login").hidden=!1,ie("ia-editor").focus())}),ie("ia-login").addEventListener("submit",async t=>{t.preventDefault();const e=ie("ia-editor").value.trim(),s=ie("ia-pass").value;ie("ia-loginmsg").textContent="Checking\u2026";try{const t=await E({action:"check",pass:s});if(!t.ok)return void(ie("ia-loginmsg").textContent="That passphrase was not accepted.");Ee={editor:e,pass:s},xe=t.links||{},kt(),v(),ie("ia-loginmsg").textContent="",ie("ia-login").hidden=!0,vt(!0),S()}catch(t){ie("ia-loginmsg").textContent=`Google Sheets did not answer (${t.message}).`}}),ie("ia-brush").addEventListener("click",()=>xt(!ye,!1)),ie("ia-gap").addEventListener("click",()=>xt(!1,!we)),ie("ia-sets").addEventListener("click",t=>{const e=t.target.closest("button.cadd");if(e){const t=e.closest("section.set"),s=me.find(e=>e.set.id===t.dataset.set);if(!s)return;const n=+e.dataset.slot,a=s.set;return a.want=a.want||{},a.want[n]=1+Math.max(a.want[n]||0,...s.rows.map(t=>(l(t.cells).added[n]||[]).length)),B(a),void L("Empty column added: drag a segment into it, or type an ancestor segment at its top")}const s=t.target.closest("button.amk, button.aseam, button.adel, button.aadd, button.aput, button.cdel");if(s){const t=s.closest("section.set"),e=ge.find(e=>e.id===t.dataset.set),n=me.find(t=>t.set===e);if(!e||!n)return;const a=n.rows[0],o=a.ranks.map(t=>a.cells[t].top);if(s.classList.contains("aseam"))st(e,+s.dataset.k,s.dataset.seg,"1"===s.dataset.on);else if(s.classList.contains("amk"))V(e,+s.dataset.k,s.dataset.seg);else if(s.classList.contains("adel"))ot(e,+s.dataset.k,s.dataset.seg);else if(s.classList.contains("cdel"))et(e,s.dataset.kind,+s.dataset.slot,+s.dataset.n,o);else{const t=document.createElement("input");t.className="anew",s.classList.contains("aput")?(t.dataset.slot=s.dataset.slot,t.dataset.n=s.dataset.n):t.dataset.pos=s.dataset.pos,t.setAttribute("aria-label",s.getAttribute("aria-label")),t.placeholder="+",s.replaceWith(t),t.focus()}return}const n=t.target.closest("button.lookedagain");if(n){const t=Te.get(n.closest("tr").dataset.key);return void(t&&z(t.set,[t],n.closest("section.set")))}const a=t.target.closest("button.mk, button.gp, button.gsel");if(!a)return;const o=Te.get(a.closest("tr").dataset.key),r=+a.dataset.i;if(a.classList.contains("gsel"))return Me={key:o.key,i:r},F(o,a),Lt(),void L(`${o.cells[r].bottom} picked: \u2190 and \u2192 move it one column at a time`);a.classList.contains("gp")?Et(o,r,"left"===a.dataset.side?-1:1,a):(X(o),K(o,r),rt(o),F(o,a))}),ie("ia-sets").addEventListener("change",t=>{if(t.target.classList.contains("setcheck")){const e=ge.find(e=>e.id===t.target.dataset.id);return P(e,t.target.checked),t.target.closest("h3").querySelector(".oks").innerHTML=O(e),D(),I(),void(C(e,ie("ia-status").value)&&q(e,t.target.closest("section.set")))}if(t.target.classList.contains("setagain")){const e=ge.find(e=>e.id===t.target.dataset.id);return void(e&&t.target.checked&&z(e,e.rows.filter(t=>t.again),t.target.closest("section.set")))}if(t.target.classList.contains("setproblem")){const e=ge.find(e=>e.id===t.target.dataset.id);return R(e,t.target.checked),D(),void("again"!==ie("ia-status").value&&q(e,t.target.closest("section.set")))}if(t.target.classList.contains("acell")||t.target.classList.contains("aslot")){const e=t.target.closest("section.set"),s=me.find(t=>t.set.id===e.dataset.set);if(!s)return;const n=s.rows[0],a=n.ranks.map(t=>n.cells[t].top);if(t.target.classList.contains("aslot")){if(!t.target.value.trim())return;tt(s.set,+t.target.dataset.slot,+t.target.dataset.n,t.target.value,a)}else nt(s.set,+t.target.dataset.k,t.target.dataset.seg,t.target.value);return}const e=t.target.closest("tr[data-key]");if(!e)return;const s=Te.get(e.dataset.key);if(t.target.classList.contains("slotin")){if(!t.target.value.trim())return;X(s);const e=g(s.cells,+t.target.dataset.slot,+t.target.dataset.n,t.target.value,"1"===t.target.dataset.green);return e?(je.pop(),void L(e,!0)):(U(s),rt(s),void F(s,t.target))}if(t.target.classList.contains("cell")){const e=+t.target.dataset.i,n=s.cells[e],a=Yt(t.target.value);if(!n||a===n.bottom)return;if(X(s),Xt(a)||Xt(n.bottom)||s.cells.some(t=>Xt(t.bottom)))return n.bottom=a,n.top===Ot&&a===Ct&&(n.morph=!1,d(s.cells),U(s)),rt(s),void F(s,t.target);if(n.top===Ot)return a===Ct?(n.bottom=Ct,n.morph=!1,d(s.cells),U(s),rt(s),void F(s,t.target)):(n.bottom=a,void rt(s));n.bottom=a;const o=t.target.closest("td"),r=s.baseRanks[s.ranks.indexOf(e)];o.classList.toggle("lost",n.bottom===Ct),o.classList.toggle("c",n.bottom!==Ct&&n.bottom!==n.top),o.classList.toggle("fix",!r||r.bottom!==n.bottom||r.morph!==n.morph)}else if(t.target.classList.contains("exclude"))X(s),s.status=t.target.checked?"excluded":/excluded/.test(s.base[3])?"machine":s.base[3],e.classList.toggle("ex",t.target.checked);else{if(t.target.classList.contains("uncertain")){if(X(s),s.status=t.target.checked?"uncertain":"uncertain"===s.base[3]?"machine":s.base[3],rt(s),D(),"edited"!==ie("ia-status").value){const t=e.closest("section.set");e.remove(),t.querySelector("tbody tr")||t.remove()}return}if(!t.target.classList.contains("note"))return;X(s),s.note=t.target.value.trim()}rt(s)}),ie("ia-sets").addEventListener("keydown",t=>{const e=t.target;if(e.classList&&(e.classList.contains("acell")||e.classList.contains("aslot"))){if("Enter"!==t.key&&"Escape"!==t.key)return;return t.preventDefault(),"Escape"===t.key&&(e.value=e.defaultValue),void e.blur()}if(e.classList&&e.classList.contains("anew")){if("Enter"!==t.key&&"Escape"!==t.key)return;t.preventDefault();const s=e.closest("section.set"),n=me.find(t=>t.set.id===s.dataset.set);if(!n)return;if("Escape"===t.key||!e.value.trim())return void B(n.set);const a=n.rows[0],o=a.ranks.map(t=>a.cells[t].top);return void(void 0!==e.dataset.slot?tt(n.set,+e.dataset.slot,+e.dataset.n,e.value,o):Q(n.set,+e.dataset.pos,e.value,o))}if(!e.classList||!e.classList.contains("cell"))return;if("Escape"===t.key)return t.preventDefault(),void e.blur();if("Enter"!==t.key)return;const s=e.closest("tr[data-key]");t.preventDefault();const n=[...ie("ia-sets").querySelectorAll("input.cell")],a=n[n.indexOf(e)+1],o=a&&a.closest("tr[data-key]"),r=a?+a.dataset.i:0;e.blur(),a&&a.isConnected?a.focus():o&&G(Te.get(o.dataset.key),o===s?r-1:r)}),window.addEventListener("keydown",t=>{if(!ke||t.ctrlKey||t.metaKey||t.altKey)return;const e=t.target;if(e&&(e.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&"checkbox"!==e.type))return;const s=t.key.toLowerCase();if(we&&Me&&("ArrowLeft"===t.key||"ArrowRight"===t.key)){const e=Te.get(Me.key),s=[...ie("ia-sets").querySelectorAll("tr[data-key]")].find(t=>t.dataset.key===Me.key);if(e&&s&&e.cells[Me.i])return t.preventDefault(),void Et(e,Me.i,"ArrowLeft"===t.key?-1:1,s)}if("m"===s)xt(!ye,!1);else if("g"===s)xt(!1,!we);else if("escape"===s&&(ye||we))xt(!1,!1);else{if("u"!==s)return;_()}t.preventDefault()});let qe=null,Re=!1;ie("ia-sets").addEventListener("pointerdown",t=>{if(0!==t.button||"touch"===t.pointerType)return;const e=St(t.target);qe=e?{source:e,on:!1,ghost:null,over:null}:null}),window.addEventListener("pointermove",t=>{if(!qe)return;if(!qe.on){const e=qe.source.el.getBoundingClientRect();if(t.clientX>=e.left-2&&t.clientX<=e.right+2&&t.clientY>=e.top-2&&t.clientY<=e.bottom+2)return;if(!qe.source.el.isConnected)return void(qe=null);qe.on=!0;const s=document.activeElement;s&&s!==document.body&&s.blur&&s.blur(),qe.ghost=document.createElement("div"),qe.ghost.className="ia-ghost",qe.ghost.textContent=qe.source.label,document.body.appendChild(qe.ghost),document.body.classList.add("ia-dragging"),qe.source.el.classList.add("dragfrom")}const e=window.getSelection&&window.getSelection();e&&e.removeAllRanges(),qe.ghost.style.left=`${t.clientX+12}px`,qe.ghost.style.top=`${t.clientY+8}px`;const s=Tt(qe.source,t.clientX,t.clientY);!qe.over||s&&qe.over===s.el||qe.over.classList.remove("dropok","dropno"),qe.over=s?s.el:null,s&&s.el.classList.add(s.full?"dropno":"dropok")}),window.addEventListener("pointerup",t=>{const e=qe;if(qe=null,!e||!e.on)return;if(At(e),Re=!0,setTimeout(()=>{Re=!1},0),!e.source.el.isConnected)return;const s=Tt(e.source,t.clientX,t.clientY);if(!s)return void L("reflex"===e.source.kind?"Drop the segment on a gap in its own row, or on a green or outlined column; + adds an empty column":"Drop the ancestor letter on a green or outlined column at the top of its table; + adds an empty column",!0);if("reflex"===e.source.kind){const t=e.source.pair;X(t);const n=k(t.cells,e.source.i,s.target);return n?(je.pop(),void L(n,!0)):(U(t),rt(t),F(t,e.source.el),void L(`${e.source.label} moved; U takes it back`))}const{hit:n,k:a,label:o}=e.source,r=n.rows[0],i=r.ranks.map(t=>r.cells[t].top);at(n.set,a,s.target.p,s.target.n,i,o)}),window.addEventListener("pointercancel",()=>{qe&&qe.on&&At(qe),qe=null}),ie("ia-sets").addEventListener("click",t=>{Re&&(Re=!1,t.stopPropagation(),t.preventDefault())},!0),ie("ia-sets").addEventListener("dragstart",t=>{ke&&t.preventDefault()}),window.addEventListener("online",S),wt().catch(t=>{ie("ia-sets").innerHTML=`<div class="empty">The alignments could not be loaded (${le(t.message)}). Reload the page to try again.</div>`})}();
+// Viewer and editor for the Indic alignments (data/*.json, written by
+// causal/publish_indic.py in the word-position project).
+//
+// One sheet is loaded at a time. Edits go straight to Google Sheets through the web app
+// named in config.js, which also returns every saved edit, so all readers see them. With
+// no web app set, or no passphrase given, the page is read-only.
+//
+// A row holds two strings, cell for cell: "k a r [a t i] · ·" over "k a r [- - -] [n aː]".
+// · under a reflex segment: the reflex added it. -: lost. Square brackets: morphology.
+// = and => in the reflex: merged into the segment to the left or right. ~x and ^: x moved.
+// =x and =>x in an added column: x and the segment to its left or right continue one ancestor
+// segment that became two (r̩ > r i).
+// Data of 16 November 2026: these marks are in the rows (causal/indic_marks.py). A geminate
+// that has something of both members of its cluster (kṣ > cch) is marked as merged too.
+// ṣṇ > ṇh (kṛṣṇa > kaṇha) is marked as h moved from the sibilant to after the nasal.
+(function () {
+  const GAP = "-", ADDED = "·", CHECK = "|#checked:", PROBLEM = "|#problem";
+
+  function parseCells(text) {
+    const out = [];
+    let inside = false;
+    String(text).split(" ").forEach((token) => {
+      if (!token) return;
+      const opens = token[0] === "[", shuts = token[token.length - 1] === "]";
+      let bare = token.replace(/^\[/, "").replace(/\]$/, "");
+      const seam = bare.length > 1 && bare[0] === "+";
+      if (seam) bare = bare.slice(1);
+      out.push({ seg: bare, morph: inside || opens, seam });
+      inside = (inside || opens) && !shuts;
+    });
+    return out;
+  }
+  function renderCells(cells) {
+    return cells.map((c, n) => {
+      const opens = c.morph && (n === 0 || !cells[n - 1].morph);
+      const shuts = c.morph && (n === cells.length - 1 || !cells[n + 1].morph);
+      return `${opens ? "[" : ""}${c.seam ? "+" : ""}${c.seg}${shuts ? "]" : ""}`;
+    }).join(" ");
+  }
+  // [{top, bottom, morph}] for a pair, from its two strings
+  function parsePair(anc, ref) {
+    const top = parseCells(anc), bottom = parseCells(ref);
+    return top.map((c, i) => ({ top: c.seg, bottom: bottom[i] ? bottom[i].seg : GAP, morph: c.morph, seam: c.seam }));
+  }
+  function renderPair(cells) {
+    return [renderCells(cells.map((c) => ({ seg: c.top, morph: c.morph, seam: c.seam }))),
+            renderCells(cells.map((c) => ({ seg: c.bottom, morph: c.morph })))];
+  }
+  // ------------------------------------------------------------- geminates
+  // A geminate is one long segment, kː or kʰː: the rows are published so, and an edit saved
+  // before 9 November 2026 in two cells (k k) is shown so too. The same rules as long_text in
+  // causal/indic_conventions.py of the word-position project.
+  const LONG = "ː", VOWELS = "aeiouyæøœɛɔəɐɨʉɯɑɒʌɪʊɤɵɘɜɞɿʅɚ";
+  const NASALS = new Set(["m", "n", "ɳ", "ŋ", "ɲ"]);
+  const OPENERS = new Set([...NASALS, "r", "l", "ɾ", "ɭ", "ɽ", "ɹ", "ɻ", "ʋ", "v", "w", "j", "y"]);
+  const bareSeg = (t) => (t.length > 1 && t[0] === "+" ? t.slice(1) : t);
+  const seamed = (t) => t.length > 1 && t[0] === "+";
+  const untied = (t) => t.replace(/[͜͡]/g, "");
+  function isVowel(t) {
+    const d = t.normalize("NFD");
+    const letters = [...d].filter((ch) => VOWELS.includes(ch));
+    if (!letters.length) return false;
+    // a lone non-syllabic vowel (u̯) is a glide
+    return !(letters.length === 1 && d.includes("̯") && !/[jwɥ]/.test(d));
+  }
+  // Marks in the reflex string (causal/indic_marks.py of the word-position project):
+  //   =  =>   the ancestor segment above is merged into the reflex segment to the left (=) or
+  //           to the right (=>): a coalescence, not a loss
+  //   ~x      x continues the ancestor segment above and is spoken where the row has ^
+  //   ^       in an added column: the ~ segment is spoken here (~1x and ^1 where a row has two)
+  //   =x =>x  in an added column: x and the reflex segment to its left (=x) or right (=>x) continue
+  //           one ancestor segment, which became two: a split, the opposite of a merger
+  const isMerged = (t) => t === "=" || t === "=>";
+  const splitOf = (t) => { const m = isMerged(t) ? null : /^=(>?)(.+)$/.exec(String(t)); return m ? { right: m[1] === ">", seg: m[2] } : null; };
+  const movedOf = (t) => { const m = /^~([0-9]*)(.+)$/.exec(String(t)); return m ? { n: m[1], seg: m[2] } : null; };
+  const landOf = (t) => { const s = String(t); return s[0] === "^" && /^[0-9]*$/.test(s.slice(1)) ? { n: s.slice(1) } : null; };
+  const isMark = (t) => isMerged(t) || !!movedOf(t) || !!landOf(t) || !!splitOf(t);
+  // languages written in early Brahmi or Kharoshthi, which do not write double consonants
+  const NO_GEMINATES = /^(Ashokan Prakrit|Gandhari|Kharoshthi Inscriptions|Niya Prakrit)/;
+  const isConsonant = (t) => t !== "-" && t !== "·" && t !== "" && !isMark(t) && !isVowel(t);
+  // kʰː > k: without length, aspiration and diacritics
+  const baseOf = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[ʰʱːˑ]/g, "");
+  function geminate(x, y) {
+    x = bareSeg(x); y = bareSeg(y);
+    if (!isConsonant(x) || !isConsonant(y) || x.includes(LONG) || y.includes(LONG)) return null;
+    const px = untied(x), py = untied(y);
+    return px === py || py === `${px}ʰ` || py === `${px}ʱ` ? y + LONG : null;
+  }
+  // a cluster that came out as a geminate has it under its first member, unless a nasal,
+  // liquid or glide opens the cluster, or a nasal geminate meets a nasal second member (jñ > nn)
+  function underSecond(a, b, g) {
+    const fa = baseOf(bareSeg(a)), fb = baseOf(bareSeg(b)), fg = baseOf(g);
+    return (OPENERS.has(fa) && fa !== fg) || (NASALS.has(fg) && NASALS.has(fb) && !NASALS.has(fa));
+  }
+  function longPair(anc, ref) {
+    const top = parseCells(anc), bottom = parseCells(ref);
+    if (top.length !== bottom.length) return [anc, ref];
+    const cols = top.map((c, i) => ({ a: (c.seam ? "+" : "") + c.seg, am: c.morph, x: bottom[i].seg, xm: bottom[i].morph }));
+    // the ancestor's geminates, right to left: the two halves and what stands between and
+    // under them become one column (a second reflex consonant goes in a column before it)
+    const ranks = cols.reduce((acc, c, i) => (c.a !== "·" ? acc.concat(i) : acc), []);
+    for (let r = ranks.length - 2; r >= 0; r--) {
+      const i = ranks[r], j = ranks[r + 1], A = cols[i].a, B = cols[j].a;
+      const g = seamed(B) ? null : geminate(A, B);
+      if (!g || cols[i].am !== cols[j].am) continue;
+      const morph = cols[i].am, top0 = (seamed(A) ? "+" : "") + g;
+      const cell = (a, x) => ({ a, am: morph, x, xm: morph });
+      const segs = cols.slice(i, j + 1).map((c) => c.x).filter((s) => s !== "-");
+      if (segs.some(isMark)) continue;
+      let fresh;
+      if (!segs.length) fresh = [cell(top0, "-")];
+      else if (segs.length === 1) fresh = [cell(top0, segs[0])];
+      else if (segs.length === 2 && geminate(segs[0], segs[1])) fresh = [cell(top0, geminate(segs[0], segs[1]))];
+      else {
+        let at = 0;
+        segs.forEach((s, n) => { if (isConsonant(s)) at = n; });
+        fresh = segs.slice(0, at).map((s) => cell("·", s)).concat([cell(top0, segs[at])], segs.slice(at + 1).map((s) => cell("·", s)));
+      }
+      cols.splice(i, j - i + 1, ...fresh);
+    }
+    // then the reflex's: two cells of one consonant become one
+    let k = 0;
+    while (k + 1 < cols.length) {
+      const c = cols[k], d = cols[k + 1];
+      const g = seamed(d.a) || c.am !== d.am || c.xm !== d.xm ? null : geminate(c.x, d.x);
+      if (!g) { k++; continue; }
+      if (c.a === "·" || d.a === "·") {
+        (c.a === "·" ? d : c).x = g;
+        cols.splice(c.a !== "·" ? k + 1 : k, 1);
+        k++;
+        continue;
+      }
+      const ca = isConsonant(bareSeg(c.a)), cb = isConsonant(bareSeg(d.a));
+      if (!ca && !cb) { k++; continue; }
+      const second = ca && cb ? underSecond(c.a, d.a, g) : cb;
+      [c.x, d.x] = second ? ["-", g] : [g, "-"];
+      k += 2;
+    }
+    return [renderCells(cols.map((c) => ({ seg: bareSeg(c.a), morph: c.am, seam: seamed(c.a) }))),
+            renderCells(cols.map((c) => ({ seg: c.x, morph: c.xm })))];
+  }
+  const clean = (v) => {
+    const s = String(v).normalize("NFC").trim();
+    if (s === "" || s === "–" || s === "—") return GAP;
+    // a Latin g is the IPA ɡ (seven saves had it, 2026-11-09)
+    const t = s.replace(/\s+/g, "").replace(/g/g, "ɡ");
+    // a doubled consonant typed in one cell is one long segment: tt > tː, kkʰ > kʰː
+    const twice = t.match(/^(.+?)\1([ʰʱ]?)$/u);
+    return twice && isConsonant(twice[1]) && !twice[1].includes(LONG) && !/[[\]+·-]/.test(twice[1])
+      ? twice[1] + twice[2] + LONG : t;
+  };
+  // indices of the cells that hold an ancestor segment
+  const rankList = (cells) => cells.reduce((a, c, i) => (c.top !== ADDED ? a.concat(i) : a), []);
+  // The added columns of a place (the cells before ancestor segment p, or after the word) are
+  // shared by the rows of a set by number: the second added column of a place is the same
+  // column in every row. A row with no segment in a column that a later segment of the place
+  // needs holds a placeholder there, · over -, so no segment slides into another column.
+  const filler = () => ({ top: ADDED, bottom: GAP, morph: false, seam: false });
+  const isFiller = (c) => !!c && c.top === ADDED && c.bottom === GAP;
+  // cells by slot: added[p] are the cells the reflex has where the ancestor has a gap, before
+  // ancestor segment p (the last entry is after the word); rank[p] is that segment's cell
+  function layoutOf(cells) {
+    const added = [[]], rank = [];
+    cells.forEach((cell, i) => {
+      if (cell.top === ADDED) added[added.length - 1].push(i);
+      else { rank.push(i); added.push([]); }
+    });
+    return { added, rank };
+  }
+  // where a new cell of slot p goes: after the slot's added cells
+  const slotEnd = (cells, p) => { const r = rankList(cells); return p < r.length ? r[p] : cells.length; };
+  // the row's added columns of place p made at least n wide, with placeholders
+  function pad(cells, p, n) {
+    const { added } = layoutOf(cells);
+    if (p < 0 || p >= added.length || added[p].length >= n) return;
+    cells.splice(slotEnd(cells, p), 0, ...Array.from({ length: n - added[p].length }, filler));
+  }
+  // placeholders after the last segment of a place hold no column open, and go
+  function tidy(cells) {
+    for (let i = cells.length - 1; i >= 0; i--) {
+      if (isFiller(cells[i]) && (i === cells.length - 1 || cells[i + 1].top !== ADDED)) cells.splice(i, 1);
+    }
+  }
+  // the ancestor's k-th segment taken out of one row: a reflex segment that stood under it
+  // stays, in a column of its own (the ancestor has a gap there). The column goes if no row
+  // of the set has a segment in it (keep false; one row alone: if it has none). `width` is how
+  // many added columns the set has before it, so that what follows keeps its columns in
+  // every row.
+  function deleteAncestor(cells, k, width, keep) {
+    const ranks = rankList(cells);
+    if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
+    if (ranks.length < 2) return "The ancestor would have no segment left.";
+    pad(cells, k, width || 0);
+    const now = rankList(cells), i = now[k], cell = cells[i];
+    if (cell.seam && k + 1 < now.length) cells[now[k + 1]].seam = true;
+    if (keep === undefined ? cell.bottom === GAP : !keep) cells.splice(i, 1);
+    else cells[i] = { top: ADDED, bottom: cell.bottom, morph: false, seam: false };
+    tidy(cells);
+    return "";
+  }
+  // a segment added to the ancestor of one row, before its segment `pos` (after the last one
+  // when pos is the number of segments), with a gap under it: the reflex is typed in, or an
+  // added segment beside it is moved in with the gap tool
+  function insertAncestor(cells, pos, seg) {
+    const ranks = rankList(cells);
+    if (pos < 0 || pos > ranks.length) return "That place is not in this row.";
+    const token = clean(seg);
+    if (token === GAP || token === ADDED || /[[\]+]/.test(token)) return "Type the segment to add, in IPA.";
+    const at = pos < ranks.length ? ranks[pos] : ranks[ranks.length - 1] + 1;
+    cells.splice(at, 0, { top: token, bottom: GAP, morph: false, seam: false });
+    return "";
+  }
+  // a reflex segment typed into column n of slot p, where this row has none: it goes in that
+  // very column, with placeholders before it if the row has fewer columns there
+  function insertReflex(cells, p, n, seg, morph) {
+    const { added } = layoutOf(cells);
+    if (p < 0 || p >= added.length) return "That place is not in this row.";
+    const token = clean(seg);
+    if (n < added[p].length && !isFiller(cells[added[p][n]])) return "This row has a segment there already; change it instead.";
+    if (token === GAP || token === ADDED || /[[\]+]/.test(token)) return "Type the segment, in IPA.";
+    if (n < added[p].length) {
+      Object.assign(cells[added[p][n]], { bottom: token, morph: !!morph });
+      return "";
+    }
+    pad(cells, p, n);
+    cells.splice(slotEnd(cells, p), 0, { top: ADDED, bottom: token, morph: !!morph, seam: false });
+    return "";
+  }
+  // an ancestor segment put into gap column n of slot p: a reflex segment this row has in
+  // that column stands under it; a row with none there gets a gap
+  function ancestorIntoColumn(cells, p, n, seg) {
+    const { added } = layoutOf(cells);
+    if (p < 0 || p >= added.length) return "That place is not in this row.";
+    const token = clean(seg);
+    if (token === GAP || token === ADDED || /[[\]+]/.test(token)) return "Type the segment to add, in IPA.";
+    if (n < added[p].length) {
+      const i = added[p][n];
+      cells[i] = { top: token, bottom: cells[i].bottom, morph: false, seam: false };
+    } else {
+      cells.splice(slotEnd(cells, p), 0, { top: token, bottom: GAP, morph: false, seam: false });
+    }
+    tidy(cells);
+    return "";
+  }
+  // a whole column deleted from one row: an ancestor segment with whatever stands under it
+  // ("rank", p; `width` as in deleteAncestor), or the row's cell in column n of slot p
+  // ("added"), the same column in every row, so the columns after it all move up by one
+  function deleteColumn(cells, kind, p, n, width) {
+    if (kind === "rank") {
+      const ranks = rankList(cells);
+      if (p < 0 || p >= ranks.length) return "That segment is not in this row.";
+      if (ranks.length < 2) return "The ancestor would have no segment left.";
+      pad(cells, p, width || 0);
+      const now = rankList(cells);
+      if (cells[now[p]].seam && p + 1 < now.length) cells[now[p + 1]].seam = true;
+      cells.splice(now[p], 1);
+      tidy(cells);
+      return "";
+    }
+    const { added } = layoutOf(cells);
+    if (p < 0 || p >= added.length) return "That place is not in this row.";
+    if (n < added[p].length) cells.splice(added[p][n], 1);
+    tidy(cells);
+    return "";
+  }
+  // the ancestor's k-th segment marked as morphology, or not, in one row
+  function markAncestor(cells, k, on) {
+    const ranks = rankList(cells);
+    if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
+    cells[ranks[k]].morph = on;
+    return "";
+  }
+  // the compound seam (the heavy line) before the ancestor's k-th segment put in or taken out
+  function setSeam(cells, k, on) {
+    const ranks = rankList(cells);
+    if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
+    if (on && k === 0) return "A compound boundary goes between two segments of the ancestor.";
+    cells[ranks[k]].seam = !!on;
+    return "";
+  }
+  // the ancestor's k-th segment changed in one row; emptied, it is taken out (deleteAncestor,
+  // with its width and keep)
+  function renameAncestor(cells, k, seg, width, keep) {
+    const ranks = rankList(cells);
+    if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
+    const token = clean(seg);
+    if (token === GAP) return deleteAncestor(cells, k, width, keep);
+    if (token === ADDED || /[[\]+]/.test(token)) return "Type the segment in IPA.";
+    cells[ranks[k]].top = token;
+    return "";
+  }
+  // a reflex segment moved within its row, from cell i to a target: {kind: "rank", p}, the
+  // gap under ancestor segment p, or {kind: "added", p, n}, column n of the gap columns before
+  // ancestor segment p (the last p is after the word). It goes into that very cell, which
+  // must be empty in this row; the cell it left is emptied, and no other segment moves.
+  function moveReflex(cells, i, target) {
+    const src = cells[i];
+    if (!src || src.bottom === GAP) return "There is no segment there to move.";
+    const seg = src.bottom, morph = src.top === ADDED ? src.morph : false;
+    const take = () => { src.bottom = GAP; if (src.top === ADDED) src.morph = false; };
+    if (target.kind === "rank") {
+      const ranks = rankList(cells);
+      if (target.p < 0 || target.p >= ranks.length) return "That place is not in this row.";
+      const dest = cells[ranks[target.p]];
+      if (dest === src) return "";
+      if (dest.bottom !== GAP) return `${dest.top} has ${dest.bottom} under it already. Drop the segment on an empty cell, or add a column with +.`;
+      take();
+      dest.bottom = seg;
+      tidy(cells);
+      return "";
+    }
+    const { added } = layoutOf(cells);
+    const { p, n } = target;
+    if (p < 0 || p >= added.length) return "That place is not in this row.";
+    if (n < added[p].length) {
+      const dest = cells[added[p][n]];
+      if (dest === src) return "";
+      if (dest.bottom !== GAP) return `This row has ${dest.bottom} in that column already. Drop the segment on an empty cell, or add a column with +.`;
+      take();
+      Object.assign(dest, { bottom: seg, morph });
+      tidy(cells);
+      return "";
+    }
+    take();
+    pad(cells, p, n);
+    cells.splice(slotEnd(cells, p), 0, { top: ADDED, bottom: seg, morph, seam: false });
+    tidy(cells);
+    return "";
+  }
+  // a reflex segment moved one column left (dir -1) or right (+1) in the table: from under
+  // an ancestor segment into the gap column beside it, from there under the next ancestor
+  // segment, and so on, one column at a time. `widths` are the table's gap columns per place.
+  // Under an ancestor segment, a first step left goes to a new gap column if the row has a
+  // segment in the last one; otherwise a segment of the row in the way stops it, so the word's
+  // order is kept. {msg} on a refusal, else {msg: "", i}: the segment's cell now.
+  function stepReflex(cells, i, dir, widths) {
+    const src = cells[i];
+    if (!src || src.bottom === GAP) return { msg: "There is no segment there to move." };
+    const { added, rank } = layoutOf(cells);
+    const W = (p) => Math.max((widths && widths[p]) || 0, (added[p] || []).length);
+    const taken = (p, n) => n < added[p].length && !isFiller(cells[added[p][n]]);
+    let p, n = null;
+    if (src.top === ADDED) {
+      p = added.findIndex((list) => list.includes(i));
+      n = added[p].indexOf(i);
+    } else {
+      p = rank.indexOf(i);
+    }
+    let target;
+    if (dir > 0) {
+      if (n === null) target = { kind: "added", p: p + 1, n: 0 };
+      else if (n + 1 < W(p)) target = { kind: "added", p, n: n + 1 };
+      else if (p < rank.length) target = { kind: "rank", p };
+      else target = { kind: "added", p, n: n + 1 };          // a new column after the word
+    } else if (n === null) {
+      const last = W(p) - 1;
+      target = { kind: "added", p, n: last >= 0 && !taken(p, last) ? last : W(p) };
+    } else if (n > 0) {
+      target = { kind: "added", p, n: n - 1 };
+    } else if (p > 0) {
+      target = { kind: "rank", p: p - 1 };
+    } else {
+      return { msg: "It is at the start of the word already." };
+    }
+    if (target.kind === "rank") {
+      const dest = cells[rank[target.p]];
+      if (dest.bottom !== GAP) return { msg: `${dest.top} has ${dest.bottom} under it: move that first, or add a column with +.` };
+    } else if (taken(target.p, target.n)) {
+      return { msg: `${cells[added[target.p][target.n]].bottom} is in the way: move it first, or add a column with +.` };
+    }
+    const msg = moveReflex(cells, i, target);
+    if (msg) return { msg };
+    const now = layoutOf(cells);
+    return { msg: "", i: target.kind === "rank" ? now.rank[target.p] : now.added[target.p][target.n] };
+  }
+  // the ancestor's k-th segment moved into column n of the gap columns before ancestor segment
+  // p (as the table was before the move): a reflex segment the row has in that column stands
+  // under it, a row with none there gets a gap; the reflex segment that stood under it stays,
+  // in a column of its own (width and keep as in deleteAncestor)
+  function moveAncestor(cells, k, p, n, width, keep) {
+    const ranks = rankList(cells);
+    if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
+    if (p < 0 || p > ranks.length) return "That place is not in this row.";
+    const src = cells[ranks[k]];
+    pad(cells, k, width || 0);
+    pad(cells, p, n);
+    const { added, rank } = layoutOf(cells);
+    const over = n < added[p].length ? cells[added[p][n]] : null;
+    const before = over ? null : (p < rank.length ? cells[rank[p]] : null);
+    const now = rankList(cells);
+    if (src.seam && k + 1 < now.length) cells[now[k + 1]].seam = true;
+    const at = cells.indexOf(src);
+    if (keep === undefined ? src.bottom === GAP : !keep) cells.splice(at, 1);
+    else cells[at] = { top: ADDED, bottom: src.bottom, morph: false, seam: false };
+    if (over) {
+      Object.assign(over, { top: src.top, morph: src.morph, seam: false });
+    } else {
+      // into the place just before itself: the new cell goes where it was, before what stood under it
+      const where = before === src ? at : before ? cells.indexOf(before) : cells.length;
+      cells.splice(where, 0, { top: src.top, bottom: GAP, morph: src.morph, seam: false });
+    }
+    tidy(cells);
+    return "";
+  }
+
+  if (typeof document === "undefined") {
+    module.exports = { parseCells, renderCells, parsePair, renderPair, clean, longPair, rankList, deleteAncestor, markAncestor,
+                       insertAncestor, layoutOf, insertReflex, ancestorIntoColumn, deleteColumn,
+                       renameAncestor, moveReflex, moveAncestor, pad, tidy, isFiller, setSeam, stepReflex };
+    return;
+  }
+
+  const BASE = document.currentScript.src.replace(/viewer\.js.*$/, "data/");
+  const ENDPOINT = (window.INDIC_CONFIG && window.INDIC_CONFIG.endpoint) || "";
+  const STORE = "indic-alignments-v1";
+  const PAGE = 25, ROWS = 300;
+  const KEEPS_CHECKED = ["edited", "uncertain", "learned", "again", "marks"];
+  // rows whose alignment was automatically repaired on the Changes tab, to be looked at again
+  const REPAIRER = "automatically";
+  const LEARNED = "probable learned form";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ʰ/g, "h").toLowerCase();
+  const num = (n) => Number(n).toLocaleString("en-US");
+
+  let INDEX = [], current = null, SETS = [], hits = [], shown = 0, wait = null;
+  let ATT = { where: {}, cited: {}, heads: {}, notes: [] };
+  // where and when, as a short note with its basis on hover
+  const attHTML = (e, cls) => {
+    if (!e) return "";
+    const text = [e[0], e[1]].filter(Boolean).join(", ");
+    return text ? ` <span class="${cls} att" title="${esc(ATT.notes[e[2]] || "")}">${esc(text)}</span>` : "";
+  };
+  let editing = false, brush = false, gapping = false, changes = {}, links = {};
+  let identity = { editor: "", pass: "" }, queue = [], sending = false;
+  const pairs = new Map();
+
+  function remember() {
+    try { localStorage.setItem(STORE, JSON.stringify({ editor: identity.editor, pass: identity.pass, queue })); } catch (e) { /* page still works */ }
+  }
+  function recall() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE)) || {};
+      identity = { editor: v.editor || "", pass: v.pass || "" };
+      queue = v.queue || [];
+    } catch (e) { queue = []; }
+  }
+
+  async function post(body) {
+    const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(`${r.status}`);
+    return r.json();
+  }
+  function say(text, bad) {
+    const el = $("ia-saved");
+    el.textContent = text;
+    el.classList.toggle("bad", !!bad);
+  }
+  async function flush() {
+    if (sending || !queue.length) return;
+    sending = true;
+    while (queue.length) {
+      say(queue.length === 1 ? "Saving…" : `Saving ${queue.length} pairs…`);
+      // the item sent is taken off the queue by identity: an edit to the same pair made while
+      // it was on its way has replaced it in the queue, and must still be sent after it
+      const item = queue[0];
+      try {
+        const res = await post({ ...item, action: "save", pass: identity.pass, editor: identity.editor });
+        if (!res.ok) throw new Error(res.error || "refused");
+        queue = queue.filter((q) => q !== item);
+        const key = `${item.sheet}\t${item.key}`;
+        const newer = queue.some((q) => q.sheet === item.sheet && q.key === item.key);
+        if (!newer && item.clear) delete changes[key];
+        else if (!newer) changes[key] = { ...item, saved: res.saved, editor: identity.editor };
+        remember();
+        say(`Saved to Google Sheets at ${new Date().toTimeString().slice(0, 5)}`);
+      } catch (e) {
+        sending = false;
+        remember();
+        say(`Not saved (${e.message}). ${queue.length} waiting; they will be sent with your next edit.`, true);
+        return;
+      }
+    }
+    sending = false;
+  }
+
+  // a check is one row on the Changes tab, keyed by the set and the person
+  function checksOf(id) {
+    const head = `${current.slug}\t${id}${CHECK}`;
+    return Object.keys(changes).filter((k) => k.startsWith(head)).map((k) => k.slice(head.length));
+  }
+  function setChecks(set) {
+    set.checks = checksOf(set.id);
+    set.problem = changes[`${current.slug}\t${set.id}${PROBLEM}`] || null;
+  }
+  // a set ticked as checked is done and leaves the page, except in the views that keep it, or
+  // while a row of it is to be looked at again
+  function checkedAway(set, view) {
+    if (view === "checked") return !set.checks.length;
+    return set.checks.length > 0 && !KEEPS_CHECKED.includes(view) && !set.rows.some((p) => p.again);
+  }
+  function checkLabel(set) {
+    return set.checks.length ? `<span class="ok">✓ checked by ${esc(set.checks.join(", "))}</span>` : "";
+  }
+  // one pass over the saved edits: for each sheet, the sets ticked as checked or marked as
+  // problematic, the sets with a row still to be looked at again, and the rows marked uncertain.
+  // A row looked at again is saved under the editor's name, so its set leaves the count with
+  // its last such row.
+  const emptyTally = () => ({ checked: new Set(), aside: new Set(), again: new Set(), uncertain: 0 });
+  function tally() {
+    const by = {};
+    Object.keys(changes).forEach((k) => {
+      const tab = k.indexOf("\t"), slug = k.slice(0, tab), key = k.slice(tab + 1), c = changes[k];
+      const t = by[slug] || (by[slug] = emptyTally());
+      if (key.includes(CHECK)) t.checked.add(key.split(CHECK)[0]);
+      else if (key.endsWith(PROBLEM)) t.aside.add(key.slice(0, -PROBLEM.length));
+      else {
+        if (c.editor === REPAIRER) t.again.add(key.slice(0, key.lastIndexOf("|")));
+        if (c.status === "uncertain") t.uncertain++;
+      }
+    });
+    return by;
+  }
+  // the menu of sheets, smallest first, each with how far the checking has got; then the
+  // progress over all sheets
+  function fillSheets() {
+    const by = tally();
+    const text = (s) => {
+      const t = by[s.slug] || emptyTally();
+      return `${s.sheet} (${num(t.checked.size)} of ${num(s.sets)} sets checked${t.again.size ? `, ${num(t.again.size)} ${t.again.size === 1 ? "set" : "sets"} to look at again` : ""})`;
+    };
+    const menu = $("ia-sheet");
+    if (menu.options.length === INDEX.length) INDEX.forEach((s, i) => { menu.options[i].textContent = text(s); });
+    else menu.innerHTML = INDEX.map((s) => `<option value="${esc(s.slug)}">${esc(text(s))}</option>`).join("");
+    if (current) menu.value = current.slug;
+    drawProgress(by);
+  }
+  // after a save, the totals once the burst of saves is over (a set-wide change saves every row)
+  let totalsWait = 0;
+  function refreshTotals() {
+    if (!totalsWait) totalsWait = setTimeout(() => { totalsWait = 0; fillSheets(); }, 60);
+  }
+  // top right: how many sets of all the sheets are checked or marked as problematic, as one bar
+  function drawProgress(by) {
+    const el = $("ia-progress"), total = INDEX.reduce((n, s) => n + s.sets, 0);
+    if (!el || !total) return;
+    let checked = 0, aside = 0, again = 0, uncertain = 0;
+    const sheets = INDEX.map((s) => {
+      const t = by[s.slug] || emptyTally();
+      // a set both checked and marked as problematic counts as problematic
+      const c = [...t.checked].filter((id) => !t.aside.has(id)).length;
+      checked += c; aside += t.aside.size; again += t.again.size; uncertain += t.uncertain;
+      return { s, c, a: t.aside.size };
+    });
+    const done = checked + aside, left = Math.max(0, total - done);
+    const pct = (n, of = total) => { const v = 100 * n / of; return n && v < 0.1 ? "<0.1%" : `${v.toFixed(1)}%`; };
+    const part = (cls, n, what) => (n ? `<span class="${cls}" style="width:${(100 * n / total).toFixed(3)}%" title="${what}: ${num(n)} sets, ${pct(n)}"></span>` : "");
+    const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+    const open = el.querySelector("details") && el.querySelector("details").open;
+    el.innerHTML =
+      `<div class="ia-tally-head"><b>All sheets</b><span>${num(done)} of ${num(total)} sets · ${pct(done)}</span></div>` +
+      `<div class="ia-bar" role="img" aria-label="${num(checked)} sets checked, ${num(aside)} marked as problematic, ${num(left)} to check, of ${num(total)}">` +
+      part("ia-done", checked, "Checked") + part("ia-aside", aside, "Marked as problematic") +
+      `<span class="ia-left" title="To check: ${num(left)} sets, ${pct(left)}"></span></div>` +
+      `<p><span class="ia-pk"><span class="ia-key ia-done"></span>${num(checked)} checked</span>` +
+      `<span class="ia-pk"><span class="ia-key ia-aside"></span>${num(aside)} marked as problematic</span>` +
+      `<span class="ia-pk"><span class="ia-key ia-left"></span>${num(left)} to check</span></p>` +
+      `<p>${plural(again, "set", "sets")} to look at again · ${plural(uncertain, "row", "rows")} uncertain</p>` +
+      `<details${open ? " open" : ""}><summary>By sheet</summary><table><thead><tr><th scope="col">Sheet</th>` +
+      '<th scope="col">Checked</th><th scope="col">Problematic</th><th scope="col">Sets</th></tr></thead><tbody>' +
+      sheets.map(({ s, c, a }) => `<tr><td>${esc(s.sheet)}</td><td>${num(c)}</td><td>${num(a)}</td><td>${num(s.sets)}</td></tr>`).join("") +
+      "</tbody></table></details>";
+    el.hidden = false;
+  }
+  function showChecked() {
+    const done = SETS.filter((s) => s.checks.length).length;
+    const aside = SETS.filter((s) => s.problem).length;
+    let uncertain = 0;
+    SETS.forEach((s) => { uncertain += s.rows.filter((p) => p.status === "uncertain").length; });
+    const again = SETS.filter((s) => s.rows.some((p) => p.again)).length;
+    $("ia-done").textContent = `${num(done)} of ${num(SETS.length)} sets checked · ${num(aside)} ${aside === 1 ? "set" : "sets"} marked as problematic · ${num(uncertain)} ${uncertain === 1 ? "row" : "rows"} uncertain` +
+      (again ? ` · ${num(again)} ${again === 1 ? "set" : "sets"} to look at again` : "");
+  }
+  function toggleCheck(set, on) {
+    const name = identity.editor.replace(/\|/g, " ");
+    const key = `${set.id}${CHECK}${name}`;
+    const item = { sheet: current.slug, key, row: 0, anc: "", ref: "", morph: "", status: "checked", note: "" };
+    if (on) changes[`${current.slug}\t${key}`] = { ...item, editor: identity.editor, saved: new Date().toISOString() };
+    else { item.clear = true; delete changes[`${current.slug}\t${key}`]; }
+    setChecks(set);
+    queue = queue.filter((q) => !(q.sheet === item.sheet && q.key === item.key));
+    queue.push(item);
+    remember();
+    flush();
+  }
+
+  // take a table off the page without redrawing, so the reader keeps their place
+  function leave(set, section) {
+    const at = hits.findIndex((h) => h.set === set);
+    if (at >= 0) {
+      hits.splice(at, 1);
+      if (at < shown) shown--;
+    }
+    section.remove();
+    const forms = hits.reduce((n, h) => n + h.rows.length, 0);
+    $("ia-count").textContent = `${num(forms)} forms in ${num(hits.length)} sets`;
+    if (!$("ia-sets").querySelector("section.set") && shown < hits.length) draw();
+  }
+
+  function toggleProblem(set, on) {
+    const key = `${set.id}${PROBLEM}`;
+    const item = { sheet: current.slug, key, row: 0, anc: "", ref: "", morph: "", status: "problem set", note: "" };
+    if (on) changes[`${current.slug}\t${key}`] = { ...item, editor: identity.editor, saved: new Date().toISOString() };
+    else { item.clear = true; delete changes[`${current.slug}\t${key}`]; }
+    setChecks(set);
+    queue = queue.filter((q) => !(q.sheet === item.sheet && q.key === item.key));
+    queue.push(item);
+    remember();
+    flush();
+    refreshTotals();
+  }
+
+  // rows automatically repaired and now looked at again: each is saved as it stands, under the
+  // editor's name, so it is theirs and leaves "to look at again"; its note says so
+  const LOOKED = "looked at again";
+  function lookedAgain(set, rows, section) {
+    if (!rows.length) return;
+    snapshot(rows);
+    rows.forEach((p) => {
+      const note = String(p.note || "");
+      if (!note.split("; ").includes(LOOKED)) p.note = note ? `${note}; ${LOOKED}` : LOOKED;
+      save(p);
+    });
+    showChecked();
+    say(`${rows.length} ${rows.length === 1 ? "row" : "rows"} marked as looked at again`);
+    const view = $("ia-status").value;
+    const gone = view === "again" ? !set.rows.some((p) => p.again) : checkedAway(set, view);
+    if (section && gone) leave(set, section);
+    else redrawSet(set);
+  }
+
+  function overlay(pair) {
+    const c = changes[`${current.slug}\t${pair.key}`];
+    pair.cells = parsePair(...(c ? longPair(c.anc, c.ref) : [pair.base[0], pair.base[1]]));
+    pair.morph = c ? c.morph : pair.base[2];
+    pair.status = c ? c.status : pair.base[3];
+    pair.note = c ? c.note : pair.base[4];
+    pair.edited = c ? `${c.editor || ""} ${String(c.saved || "").slice(0, 16)}`.trim() : "";
+    pair.again = !!(c && c.editor === REPAIRER);
+    pair.baseRanks = parsePair(pair.base[0], pair.base[1]).filter((c) => c.top !== ADDED);
+    setRanks(pair);
+  }
+  function setRanks(pair) {
+    pair.ranks = [];
+    pair.cells.forEach((cell, i) => { if (cell.top !== ADDED) pair.ranks.push(i); });
+  }
+  function redraw(pair, inside) {
+    const hit = hits.find((h) => h.set === pair.set);
+    if (hit) inside.closest("section.set").outerHTML = box(hit);
+  }
+  // the cell to type in once a table has been drawn again
+  function focusCell(pair, i) {
+    const tr = [...$("ia-sets").querySelectorAll("tr[data-key]")].find((t) => t.dataset.key === pair.key);
+    if (!tr) return;
+    const inputs = [...tr.querySelectorAll("input.cell")];
+    const input = inputs.find((x) => +x.dataset.i === i) ||
+                  inputs.filter((x) => +x.dataset.i < i).pop() || inputs[0];
+    if (input) { input.focus(); input.select(); }
+  }
+  // U takes back the last change on the page, whether to one pair or to a whole set (an
+  // ancestor segment deleted or marked), as far back as the state the page loaded
+  const UNDO = [];
+  function snapshot(list) {
+    UNDO.push((Array.isArray(list) ? list : [list]).map((p) =>
+      [p, JSON.stringify({ cells: p.cells, morph: p.morph, status: p.status, note: p.note })]));
+    if (UNDO.length > 200) UNDO.shift();
+  }
+  function undoLast() {
+    const entry = UNDO.pop();
+    if (!entry) { say("Nothing left to take back.", true); return; }
+    const sets = new Set();
+    entry.forEach(([p, state]) => {
+      Object.assign(p, JSON.parse(state));
+      setRanks(p);
+      save(p);
+      sets.add(p.set);
+    });
+    sets.forEach(redrawSet);
+  }
+  function redrawSet(set) {
+    const hit = hits.find((h) => h.set === set);
+    const section = [...$("ia-sets").querySelectorAll("section.set")].find((s) => s.dataset.set === set.id);
+    if (hit && section) section.outerHTML = box(hit);
+  }
+  // after the set's ancestor changed shape: the empty columns added with + are kept by place,
+  // and the places have moved, so they go
+  function reshaped(set) {
+    delete set.want;
+    redrawSet(set);
+  }
+  // the morphology label of a pair after its marks changed
+  function relabel(pair) {
+    const was = parsePair(pair.base[0], pair.base[1]);
+    const unchanged = was.length === pair.cells.length && pair.cells.every((c, k) => was[k].morph === c.morph && was[k].top === c.top);
+    pair.morph = unchanged ? pair.base[2] : pair.cells.some((c) => c.morph) ? `${pair.base[2] ? pair.base[2] + "; " : ""}edited by hand` : "";
+  }
+  function toggleMorph(pair, i) {
+    pair.cells[i].morph = !pair.cells[i].morph;
+    relabel(pair);
+  }
+  // the rows of a set whose ancestor has segment `seg` at rank k
+  function ancestorRows(set, k, seg) {
+    return set.rows.filter((p) => p.ranks.length > k && p.cells[p.ranks[k]].top === seg);
+  }
+  // morphology mode, a click on an ancestor letter: marked in every row of the set, or, if
+  // every row has it marked already, unmarked in every row
+  function markAncestorInSet(set, k, seg) {
+    const rows = ancestorRows(set, k, seg);
+    if (!rows.length) return;
+    const on = !rows.every((p) => p.cells[p.ranks[k]].morph);
+    snapshot(rows);
+    rows.forEach((p) => { markAncestor(p.cells, k, on); relabel(p); save(p); });
+    say(`${seg} ${on ? "marked" : "unmarked"} as morphology in ${rows.length} ${rows.length === 1 ? "row" : "rows"}`);
+    redrawSet(set);
+  }
+  // gap mode, the + beside an ancestor letter: a segment added to the set's ancestor, in every
+  // row whose ancestor is the one the table shows
+  function insertAncestorInSet(set, pos, seg, tops) {
+    const rows = set.rows.filter((p) => p.ranks.length === tops.length &&
+                                        p.ranks.every((i, k) => p.cells[i].top === tops[k]));
+    if (!rows.length) return;
+    const test = rows[0].cells.map((c) => ({ ...c }));
+    const msg = insertAncestor(test, pos, seg);
+    if (msg) { say(msg, true); return; }
+    snapshot(rows);
+    rows.forEach((p) => { insertAncestor(p.cells, pos, seg); setRanks(p); relabel(p); save(p); });
+    const where = pos < tops.length ? `before ${tops[pos]}` : `after ${tops[tops.length - 1]}`;
+    say(`${clean(seg)} added to the ancestor ${where} in ${rows.length} ${rows.length === 1 ? "row" : "rows"}, ` +
+        "with a gap under it; type the reflexes in, or click an added segment to move it in. U takes it back");
+    reshaped(set);
+  }
+  // the rows of a set whose ancestor is the one the table shows
+  function rowsWithAncestor(set, tops) {
+    return set.rows.filter((p) => p.ranks.length === tops.length &&
+                                  p.ranks.every((i, k) => p.cells[i].top === tops[k]));
+  }
+  // gap mode, the + of a gap column: an ancestor segment put into that column in every row
+  function ancestorIntoColumnInSet(set, slot, n, seg, tops) {
+    const rows = rowsWithAncestor(set, tops);
+    if (!rows.length) return;
+    const msg = ancestorIntoColumn(rows[0].cells.map((c) => ({ ...c })), slot, n, seg);
+    if (msg) { say(msg, true); return; }
+    snapshot(rows);
+    rows.forEach((p) => { ancestorIntoColumn(p.cells, slot, n, seg); setRanks(p); relabel(p); save(p); });
+    say(`${clean(seg)} put in the ancestor in ${rows.length} ${rows.length === 1 ? "row" : "rows"}; ` +
+        "segments in that column stand under it, the other rows have a gap. U takes it back");
+    reshaped(set);
+  }
+  // how many added columns the rows have before ancestor segment k, and whether any row has
+  // a reflex segment under it: what deleteAncestor and the like need so that every segment
+  // keeps its column when the ancestor changes shape
+  const placeWidth = (rows, k) => Math.max(0, ...rows.map((p) => (layoutOf(p.cells).added[k] || []).length));
+  const anyUnder = (rows, k) => rows.some((p) => p.cells[p.ranks[k]] && p.cells[p.ranks[k]].bottom !== GAP);
+  // gap mode, ⌫: a whole column deleted in every row, reflex segments included
+  function deleteColumnInSet(set, kind, slot, n, tops) {
+    const rows = rowsWithAncestor(set, tops);
+    if (!rows.length) return;
+    if (kind === "rank" && tops.length < 2) { say("The ancestor would have no segment left.", true); return; }
+    const touched = rows.filter((p) => kind === "rank" || n < layoutOf(p.cells).added[slot].length);
+    if (!touched.length) return;
+    const width = kind === "rank" ? placeWidth(touched, slot) : 0;
+    snapshot(touched);
+    touched.forEach((p) => { deleteColumn(p.cells, kind, slot, n, width); setRanks(p); relabel(p); save(p); });
+    say(`Column deleted in ${touched.length} ${touched.length === 1 ? "row" : "rows"}; the segments in it are gone, ` +
+        "so those rows no longer spell their cited form. U takes it back");
+    reshaped(set);
+  }
+  // morphology mode, the button on a column line: the compound seam there taken away or put
+  // in, in every row whose ancestor has that segment there
+  function seamInSet(set, k, seg, on) {
+    const rows = ancestorRows(set, k, seg);
+    if (!rows.length) return;
+    const msg = setSeam(rows[0].cells.map((c) => ({ ...c })), k, on);
+    if (msg) { say(msg, true); return; }
+    snapshot(rows);
+    rows.forEach((p) => {
+      setSeam(p.cells, k, on);
+      // the row is labelled a compound while it has a seam, as it was first
+      const items = String(p.morph || "").split("; ").filter((x) => x && x !== "compound");
+      if (p.cells.some((c) => c.seam) && String(p.base[2] || "").split("; ").includes("compound")) items.unshift("compound");
+      p.morph = items.join("; ");
+      save(p);
+    });
+    say(`Compound boundary before ${seg} ${on ? "put in" : "taken away"} in ${rows.length} ${rows.length === 1 ? "row" : "rows"}; U takes it back`);
+    redrawSet(set);
+  }
+  // typing mode, an ancestor letter changed: changed in every row whose ancestor has it there
+  function renameAncestorInSet(set, k, seg, value) {
+    const rows = ancestorRows(set, k, seg);
+    if (!rows.length) return;
+    const token = clean(value);
+    if (token === seg) return;
+    if (token === GAP) { deleteAncestorInSet(set, k, seg); return; }
+    const msg = renameAncestor(rows[0].cells.map((c) => ({ ...c })), k, value);
+    if (msg) { say(msg, true); redrawSet(set); return; }
+    snapshot(rows);
+    rows.forEach((p) => { renameAncestor(p.cells, k, value); relabel(p); save(p); });
+    say(`${seg} changed to ${token} in the ancestor in ${rows.length} ${rows.length === 1 ? "row" : "rows"}; U takes it back`);
+    reshaped(set);
+  }
+  // an ancestor letter dragged onto a gap column: moved there in every row with the ancestor
+  // the table shows
+  function moveAncestorInSet(set, k, slot, n, tops, seg) {
+    const rows = rowsWithAncestor(set, tops);
+    if (!rows.length) return;
+    const width = placeWidth(rows, k), keep = anyUnder(rows, k);
+    const msg = moveAncestor(rows[0].cells.map((c) => ({ ...c })), k, slot, n, width, keep);
+    if (msg) { say(msg, true); return; }
+    snapshot(rows);
+    rows.forEach((p) => { moveAncestor(p.cells, k, slot, n, width, keep); setRanks(p); relabel(p); save(p); });
+    say(`${seg} moved in the ancestor in ${rows.length} ${rows.length === 1 ? "row" : "rows"}: segments in that column stand ` +
+        `under it, and what stood under it stays in a column of its own. U takes it back`);
+    reshaped(set);
+  }
+  // gap mode, the × under an ancestor letter: the segment taken out of the set's ancestor
+  function deleteAncestorInSet(set, k, seg) {
+    const rows = ancestorRows(set, k, seg);
+    if (!rows.length) return;
+    if (rows.some((p) => p.ranks.length < 2)) { say("The ancestor would have no segment left.", true); return; }
+    const width = placeWidth(rows, k), keep = anyUnder(rows, k);
+    snapshot(rows);
+    rows.forEach((p) => { deleteAncestor(p.cells, k, width, keep); setRanks(p); relabel(p); save(p); });
+    say(`${seg} taken out of the ancestor in ${rows.length} ${rows.length === 1 ? "row" : "rows"}; press U to take it back`);
+    reshaped(set);
+  }
+  function save(pair) {
+    const [anc, ref] = renderPair(pair.cells);
+    const same = anc === pair.base[0] && ref === pair.base[1] && pair.status === pair.base[3] && pair.note === pair.base[4];
+    const item = { sheet: current.slug, key: pair.key, row: pair.n + 2, anc, ref, morph: pair.morph, status: pair.status, note: pair.note };
+    if (same) { item.clear = true; item.morph = pair.base[2]; pair.morph = pair.base[2]; }
+    pair.edited = same ? "" : `${identity.editor} ${new Date().toISOString().slice(0, 16)}`.trim();
+    pair.again = false;
+    delete changes[`${current.slug}\t${pair.key}`];
+    if (!same) changes[`${current.slug}\t${pair.key}`] = { ...item, editor: identity.editor, saved: new Date().toISOString() };
+    queue = queue.filter((q) => !(q.sheet === item.sheet && q.key === item.key));
+    queue.push(item);
+    remember();
+    flush();
+    refreshTotals();
+  }
+
+  // ------------------------------------------------------------- drawing
+  // gap mode: a segment with an arrow on each side; each click moves it one column, and a
+  // click on the segment itself picks it for the arrow keys
+  let picked = null;
+  function stepper(pair, i) {
+    const seg = esc(pair.cells[i].bottom);
+    return `<button class="gp" type="button" data-i="${i}" data-side="left" aria-label="Move ${seg} one column left" title="One column left">←</button>` +
+           `<button class="gsel" type="button" data-i="${i}" title="Pick ${seg}: the arrow keys move it">${seg}</button>` +
+           `<button class="gp" type="button" data-i="${i}" data-side="right" aria-label="Move ${seg} one column right" title="One column right">→</button>`;
+  }
+  const isPicked = (pair, i) => editing && gapping && picked && picked.key === pair.key && picked.i === i;
+  // the cell a merged one (= or =>) went into: the nearest cell on that side that holds a segment
+  function mergeHost(cells, i) {
+    const step = cells[i].bottom === "=>" ? 1 : -1;
+    for (let j = i + step; j >= 0 && j < cells.length; j += step) {
+      const b = cells[j].bottom;
+      if (b !== GAP && !isMerged(b) && !landOf(b)) return j;
+    }
+    return -1;
+  }
+  // the cell a split one (=x or =>x) belongs with: the ancestor's cell right beside it
+  function splitHost(cells, i) {
+    const s = splitOf(cells[i].bottom), step = s.right ? 1 : -1;
+    let j = i + step;
+    while (j >= 0 && j < cells.length && splitOf(cells[j].bottom) && splitOf(cells[j].bottom).right === s.right) j += step;
+    if (j < 0 || j >= cells.length) return -1;
+    const b = cells[j].bottom;
+    return cells[j].top !== ADDED && b !== GAP && !isMerged(b) && !landOf(b) ? j : -1;
+  }
+  const hostsMerge = (cells, i) => cells.some((c, j) => (isMerged(c.bottom) && mergeHost(cells, j) === i) ||
+                                                        (splitOf(c.bottom) && splitHost(cells, j) === i));
+  // how a cell with a mark reads on the page: what it shows, its classes and its hover text
+  function markView(cells, i) {
+    const b = cells[i].bottom, moved = movedOf(b), land = landOf(b), split = splitOf(b);
+    if (split) {
+      const host = splitHost(cells, i);
+      return { text: split.right ? `${split.seg}›` : `‹${split.seg}`, cls: "sp",
+               tip: host < 0 ? "split, but there is no neighboring segment that continues an ancestor segment"
+                             : `split from the neighboring segment ${cells[host].bottom}: both continue ${cells[host].top}` };
+    }
+    if (isMerged(b)) {
+      const host = mergeHost(cells, i);
+      return { text: b === "=>" ? "›" : "‹", cls: "mg", tip: host < 0 ? "merged, but there is no neighboring segment" : `merged with the neighboring segment ${cells[host].bottom} (coalescence)` };
+    }
+    if (moved) {
+      return { text: moved.seg, cls: `mv${moved.seg !== cells[i].top ? " c" : ""}`, tip: `site of metathesis: ${moved.seg} continues ${cells[i].top} and stands where the row has ↷` };
+    }
+    if (land) {
+      const from = cells.find((c) => { const m = movedOf(c.bottom); return m && m.n === land.n; });
+      return { text: from ? `↷${movedOf(from.bottom).seg}` : "↷", cls: "ld", tip: from ? `site of metathesized segment: ${movedOf(from.bottom).seg}, from ${from.top}` : "site of a metathesized segment, but the row marks no site of metathesis" };
+    }
+    return null;
+  }
+  function segCell(pair, i) {
+    const cell = pair.cells[i];
+    const lost = cell.bottom === GAP;
+    const was = pair.baseRanks[pair.ranks.indexOf(i)];
+    const fixed = !was || was.bottom !== cell.bottom || was.morph !== cell.morph;
+    const mark = markView(pair.cells, i);
+    const cls = ["seg", mark ? mark.cls : lost ? "lost" : cell.bottom !== cell.top ? "c" : "", hostsMerge(pair.cells, i) ? "mgh" : "",
+                 cell.morph ? "m" : "", cell.seam ? "seam" : "", fixed ? "fix" : "",
+                 isPicked(pair, i) ? "picked" : ""].join(" ");
+    const tips = [mark ? mark.tip : "", fixed && was ? `first alignment: ${was.bottom}${was.morph ? " (morphology)" : ""}` : ""].filter(Boolean);
+    const tip = tips.length ? ` title="${esc(tips.join("; "))}"` : "";
+    let body = esc(mark ? mark.text : lost ? GAP : cell.bottom);
+    if (editing && !brush) body = `<input class="cell" data-i="${i}" value="${esc(lost ? "" : cell.bottom)}" aria-label="Reflex of ${esc(cell.top)}">`;
+    if (editing && brush) body = `<button class="mk" type="button" data-i="${i}" aria-pressed="${cell.morph}">${esc(lost ? GAP : cell.bottom)}</button>`;
+    if (editing && gapping && !lost) {
+      body = stepper(pair, i);
+    } else if (editing && gapping) {
+      body = esc(GAP);
+    }
+    return `<td class="${cls}" data-i="${i}"${tip}>${body}</td>`;
+  }
+  // cells of a pair by slot: added[p] are the segments the reflex has where the ancestor has
+  // a gap, before ancestor segment p (the last entry is the end of the word), and rank[p] is
+  // that segment's cell. Each gap in the ancestor is a green column of its own.
+  function layout(pair) {
+    return layoutOf(pair.cells);
+  }
+  function addedCell(pair, i, green, p, n) {
+    const kind = green ? "add" : "add plain";
+    // a placeholder (· over -) is an empty cell of the row
+    if (i !== undefined && isFiller(pair.cells[i])) i = undefined;
+    // where the cell is, for a segment dragged onto it
+    const at = `data-slot="${p}" data-n="${n}"${i === undefined ? "" : ` data-i="${i}"`}`;
+    if (i === undefined) {
+      // typing mode: a segment can be typed into this row's gap in the column
+      if (editing && !brush && !gapping) {
+        return `<td class="seg ${kind} none" ${at}><input class="cell slotin" data-slot="${p}" data-n="${n}" data-green="${green ? 1 : 0}" value="" aria-label="Add a segment to this row here"></td>`;
+      }
+      return `<td class="seg ${kind} none" ${at}>${GAP}</td>`;
+    }
+    const seg = esc(pair.cells[i].bottom);
+    if (editing && gapping) return `<td class="seg ${kind}${isPicked(pair, i) ? " picked" : ""}" ${at}>${stepper(pair, i)}</td>`;
+    if (editing && brush) return `<td class="seg ${kind}" ${at}><button class="mk" type="button" data-i="${i}" aria-pressed="${pair.cells[i].morph}">${seg}</button></td>`;
+    // a suffix or an unplaced segment can be changed too; emptied, it is taken out
+    if (editing) return `<td class="seg ${kind}" ${at}><input class="cell" data-i="${i}" value="${seg}" aria-label="Segment the ancestor lacks"></td>`;
+    const mark = markView(pair.cells, i);
+    if (mark) return `<td class="seg ${kind} ${mark.cls}" ${at} title="${esc(mark.tip)}">${esc(mark.text)}</td>`;
+    return `<td class="seg ${kind}${hostsMerge(pair.cells, i) ? " mgh" : ""}" ${at}>${seg}</td>`;
+  }
+  // `slots[p]` is how many columns the added segments before p need in this table
+  function rowHTML(pair, slots, greens) {
+    const excluded = /excluded/.test(pair.status);
+    let h = `<tr class="${excluded ? "ex" : ""}" data-key="${esc(pair.key)}">`;
+    h += `<td class="lang">${esc(pair.language)}</td><td class="form">${esc(pair.form)}</td>`;
+    const { added, rank } = layout(pair);
+    slots.forEach((width, p) => {
+      for (let k = 0; k < width; k++) h += addedCell(pair, added[p] ? added[p][k] : undefined, greens[p][k], p, k);
+      if (p < rank.length) h += segCell(pair, rank[p]);
+      else if (p < slots.length - 1) h += "<td></td>";
+    });
+    // a consonant merger in a language whose script writes no double consonants: the single
+    // consonant may stand for a geminate, which would be no merger
+    const single = NO_GEMINATES.test(pair.base_language) && pair.cells.some((c) => isMerged(c.bottom) && isConsonant(c.top));
+    const status = (pair.status && pair.status !== "machine" ? `<span class="tag ${esc(pair.status.split(" ")[0])}">${esc(pair.status)}</span>` : "") +
+                   (single ? '<span class="tag nogem" title="This script does not write double consonants, so the single consonant may stand for a geminate">script writes no geminates</span>' : "") +
+                   (pair.again ? '<span class="tag again">look again</span>' : "");
+    h += `<td class="where">${esc(pair.rule())}${status}${pair.details ? ` <span class="det">${esc(pair.details)}</span>` : ""}${pair.edited ? ` <span class="det">edited ${esc(pair.edited)}</span>` : ""}${attHTML(pair.att, "det")}</td>`;
+    if (editing) {
+      h += `<td class="tools">${pair.again ? '<button class="lookedagain" type="button" title="Save this row as it stands, under your name">looked at again</button> ' : ""}` +
+           `<label><input class="exclude" type="checkbox"${excluded ? " checked" : ""}> exclude</label> ` +
+           `<label><input class="uncertain" type="checkbox"${pair.status === "uncertain" ? " checked" : ""}> uncertain</label>` +
+           `<input class="note" type="text" placeholder="note" aria-label="Note" value="${esc(pair.note)}"></td>`;
+    } else if (pair.note) {
+      h += `<td class="where">${esc(pair.note)}</td>`;
+    }
+    return h + "</tr>";
+  }
+  function box(hit) {
+    const { set, rows } = hit;
+    const first = rows[0];
+    const segs = first.ranks.map((i) => first.cells[i]);
+    const everyone = segs.map((_, k) => rows.every((p) => p.cells[p.ranks[k]] && p.cells[p.ranks[k]].morph));
+    // columns the editor added with + and has not filled yet (set.want: place -> width)
+    const slots = segs.map((_, k) => (set.want && set.want[k]) || 0).concat([(set.want && set.want[segs.length]) || 0]);
+    rows.forEach((p) => {
+      layout(p).added.forEach((list, k) => { if (k < slots.length) slots[k] = Math.max(slots[k], list.length); });
+      p.slots = slots;
+    });
+    // a column is green if it holds a suffix in any row, and grey if it holds only segments
+    // the aligner could not place
+    const greens = slots.map((width) => Array(width).fill(false));
+    rows.forEach((p) => {
+      p.greens = greens;
+      layout(p).added.forEach((list, k) => list.forEach((i, n) => {
+        if (k < greens.length && p.cells[i].morph) greens[k][n] = true;
+      }));
+    });
+    let h = `<section class="set" data-set="${esc(set.id)}"><h3>${esc(set.head || segs.map((s) => s.top).join(""))}`;
+    if (set.gloss && set.gloss !== set.head) h += ` <span class="gl">‘${esc(set.gloss)}’</span>`;
+    const aside = set.rows.filter((p) => p.status === "uncertain").length;
+    h += ` <span class="id">${esc(set.id)}, ${rows.length} of ${set.rows.length} ${set.rows.length === 1 ? "form" : "forms"}${aside ? `, ${aside} uncertain` : ""}</span>`;
+    h += attHTML(set.att, "id");
+    if (editing) {
+      const mine = set.checks.includes(identity.editor.replace(/\|/g, " "));
+      h += ` <label class="chk"><input class="setcheck" type="checkbox" data-id="${esc(set.id)}"${mine ? " checked" : ""}> I checked this set</label>`;
+      h += ` <label class="chk2"><input class="setproblem" type="checkbox" data-id="${esc(set.id)}"${set.problem ? " checked" : ""}> mark as problematic</label>`;
+      // rows automatically repaired: one tick says they have been looked at again
+      if (set.rows.some((p) => p.again)) h += ` <label class="chk2"><input class="setagain" type="checkbox" data-id="${esc(set.id)}"> looked at again</label>`;
+    }
+    if (set.learned) h += '<span class="tag learned">probable learned form</span>';
+    h += `<span class="oks">${checkLabel(set)}</span>`;
+    if (set.problem) h += `<span class="tag excluded">marked as problematic${set.problem.editor ? ` by ${esc(set.problem.editor)}` : ""}</span>`;
+    h += "</h3>";
+    h += '<table><thead><tr class="anc"><th class="lang" scope="col">Language</th><th class="form" scope="col">As cited</th>';
+    // gap mode: ⌫ deletes a whole column in every row of the set
+    const drop = (attrs, what) => `<button class="cdel" type="button" ${attrs} aria-label="Delete ${what} in every row of this set" title="Delete ${what} in every row of this set">⌫</button>`;
+    const typing = editing && !brush && !gapping;
+    // typing mode: + inserts an empty column, to drag a segment into
+    const column = (slot, where) => `<button class="cadd${slot === segs.length ? " after" : ""}" type="button" data-slot="${slot}" aria-label="Insert an empty column ${where}" title="Insert an empty column ${where}">+</button>`;
+    slots.forEach((width, k) => {
+      for (let n = 0; n < width; n++) {
+        // gap mode: + puts an ancestor segment into this gap column; typing mode: the
+        // segment is typed in at the top of the column
+        const body = editing && gapping
+          ? `<button class="aput" type="button" data-slot="${k}" data-n="${n}" aria-label="Put an ancestor segment in this column" title="Put an ancestor segment in this column">+</button>` +
+            drop(`data-kind="added" data-slot="${k}" data-n="${n}"`, "this column and its segments")
+          : typing
+            ? `<input class="aslot" data-slot="${k}" data-n="${n}" value="" placeholder="${GAP}" aria-label="Put an ancestor segment over this column, in every row of this set" title="Type an ancestor segment to put over this column">`
+            : GAP;
+        h += `<th class="add${greens[k][n] ? "" : " plain"}" scope="col" data-slot="${k}" data-n="${n}">${body}</th>`;
+      }
+      if (k < segs.length) {
+        const cls = [everyone[k] ? "m" : "", segs[k].seam ? "seam" : ""].join(" ").trim();
+        const seg = esc(segs[k].top);
+        let body = seg;
+        if (typing) {
+          // the letter can be changed in every row of the set; emptied, it is taken out of
+          // the ancestor (what stood under it stays)
+          body = column(k, `before ${seg}`) +
+                 `<input class="acell" data-k="${k}" data-seg="${seg}" value="${seg}" aria-label="Ancestor segment ${seg}, changed in every row of this set" title="Change ${seg} in every row of this set; empty it to take it out">` +
+                 (k === segs.length - 1 ? column(k + 1, `after ${seg}`) : "");
+        }
+        // morphology mode: the letter marks or unmarks the segment in every row of the set;
+        // gap mode: × takes the segment out of the set's ancestor
+        if (editing && brush) {
+          // on the line before the letter: × takes the compound seam there away, | puts one there
+          const seam = k === 0 ? "" : segs[k].seam
+            ? `<button class="aseam on" type="button" data-k="${k}" data-seg="${seg}" data-on="0" aria-label="Take away the compound boundary before ${seg} in every row of this set" title="Take away the compound boundary before ${seg}">×</button>`
+            : `<button class="aseam" type="button" data-k="${k}" data-seg="${seg}" data-on="1" aria-label="Put a compound boundary before ${seg} in every row of this set" title="Put a compound boundary before ${seg}">|</button>`;
+          body = seam + `<button class="amk" type="button" data-k="${k}" data-seg="${seg}" aria-pressed="${everyone[k]}" title="Mark or unmark ${seg} as morphology in every row of this set">${seg}</button>`;
+        } else if (editing && gapping) {
+          // + adds a segment to the ancestor before this one (and, on the last, after it too)
+          const add = (pos, where) => `<button class="aadd" type="button" data-pos="${pos}" aria-label="Add a segment to the ancestor ${where}" title="Add a segment to the ancestor ${where}">+</button>`;
+          body = add(k, `before ${seg}`) + seg +
+                 (segs.length > 1 ? `<button class="adel" type="button" data-k="${k}" data-seg="${seg}" aria-label="Take ${seg} out of the ancestor in every row of this set" title="Take ${seg} out of the ancestor; what stands under it stays">×</button>` +
+                                    drop(`data-kind="rank" data-slot="${k}" data-n="0"`, `the column of ${seg}, with what stands under it,`) : "") +
+                 (k === segs.length - 1 ? add(k + 1, `after ${seg}`) : "");
+        }
+        h += `<th scope="col"${cls ? ` class="${cls}"` : ""} data-k="${k}" data-seg="${seg}">${body}</th>`;
+      }
+    });
+    h += '<th class="where" scope="col">Morphology, status, source</th>' + (editing ? '<th class="where" scope="col">Edit</th>' : "") + "</tr></thead><tbody>";
+    rows.forEach((p) => { h += rowHTML(p, slots, greens); });
+    return h + "</tbody></table></section>";
+  }
+  function draw() {
+    // the largest sets run to 200 forms, so a page is counted in forms as well as sets
+    let html = "", forms = 0, i = shown;
+    for (; i < hits.length && i < shown + PAGE && forms < ROWS; i++) {
+      html += box(hits[i]);
+      forms += hits[i].rows.length;
+    }
+    $("ia-sets").insertAdjacentHTML("beforeend", html);
+    shown = i;
+    $("ia-more").hidden = shown >= hits.length;
+  }
+  function apply() {
+    if (!current) return;
+    const q = fold($("ia-q").value.trim()), lang = $("ia-lang").value, status = $("ia-status").value, morph = $("ia-morph").value;
+    hits = [];
+    let forms = 0;
+    SETS.forEach((set) => {
+      // a problem set leaves every view but its own and the rows to look at again
+      if (status === "problem" ? !set.problem : set.problem && status !== "again") return;
+      if (checkedAway(set, status)) return;
+      // a checked set on the page only for its rows to look at again goes if the filters hide them
+      const forAgain = set.checks.length && status !== "checked" && !KEEPS_CHECKED.includes(status);
+      if (status === "learned" && !set.learned) return;
+      const whole = q && set.f.includes(q);
+      const rows = set.rows.filter((p) => {
+        if (lang && p.base_language !== lang) return false;
+        // an uncertain row leaves its table and is seen only in the views that ask for it
+        if (p.status === "uncertain" && status !== "uncertain" && status !== "edited" && status !== "again") return false;
+        if (status === "edited" && !p.edited) return false;
+        if (status === "again" && !p.again) return false;
+        if (status === "marks" && !p.cells.some((c) => isMark(c.bottom))) return false;
+        if (status && !["edited", "checked", "problem", "learned", "again", "marks"].includes(status) && !p.status.startsWith(status)) return false;
+        const marked = p.cells.some((c) => c.morph);
+        if (morph === "yes" && !marked) return false;
+        if (morph === "no" && marked) return false;
+        if (morph && !["yes", "no"].includes(morph) && !p.morph.includes(morph)) return false;
+        return !q || whole || p.f.includes(q);
+      });
+      if (forAgain && !rows.some((p) => p.again)) return;
+      if (rows.length) { hits.push({ set, rows }); forms += rows.length; }
+    });
+    const how = $("ia-sort").value;
+    // sets with a row to look at again come first, in either order
+    const later = (h) => (h.rows.some((p) => p.again) ? 0 : 1);
+    hits.sort((x, y) => (later(x) - later(y)) ||
+      (how === "a" ? (x.set.f < y.set.f ? -1 : x.set.f > y.set.f ? 1 : 0) : (y.rows.length - x.rows.length)));
+    $("ia-count").textContent = `${num(forms)} forms in ${num(hits.length)} sets`;
+    $("ia-sets").innerHTML = hits.length ? "" : '<div class="empty">No forms match these filters.</div>';
+    shown = 0;
+    draw();
+  }
+
+  // ------------------------------------------------------------- loading
+  async function open(slug) {
+    const entry = INDEX.find((s) => s.slug === slug) || INDEX[0];
+    current = entry;
+    $("ia-sheet").value = entry.slug;
+    try { history.replaceState(null, "", `#${entry.slug}`); } catch (e) { /* no matter */ }
+    $("ia-sets").innerHTML = `<div class="empty">Loading ${num(entry.rows)} rows…</div>`;
+    $("ia-more").hidden = true;
+    const r = await fetch(`${BASE}${entry.slug}.json`);
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    const data = await r.json();
+    // where and when a form is attested (causal/indic_attestation.py): [where, when, basis n]
+    ATT = { where: data.where || {}, cited: data.cited || {}, heads: data.heads || {}, notes: data.att_notes || [] };
+    const byId = new Map();
+    pairs.clear();
+    const languages = {}, rules = {};
+    data.rows.forEach((row, n) => {
+      const key = row[0], cut = key.lastIndexOf("|");
+      const id = key.slice(0, cut);
+      let set = byId.get(id);
+      if (!set) { set = { id, head: row[3], gloss: row[1], rows: [], att: ATT.heads[id] || null }; byId.set(id, set); }
+      const language = row[2].split("#")[0];
+      if (row[9].includes(LEARNED)) set.learned = true;
+      const details = row[9].replace(new RegExp(`(^|; )${LEARNED}(?=;|$)`), "");
+      const pair = { key, n, set, language: row[2], base_language: language, form: row[4], base: [row[5], row[6], row[7], row[8], row[10]],
+                     details, f: fold(`${row[2]} ${row[4]}`), att: ATT.cited[key] || ATT.where[row[2]] || null };
+      pair.rule = function () { return this.morph; };
+      overlay(pair);
+      languages[language] = (languages[language] || 0) + 1;
+      row[7].split("; ").forEach((x) => { if (x) rules[x] = (rules[x] || 0) + 1; });
+      set.rows.push(pair);
+      pairs.set(key, pair);
+    });
+    SETS = [...byId.values()];
+    SETS.forEach((s) => { s.f = fold(`${s.head} ${s.gloss} ${s.id}`); setChecks(s); });
+    showChecked();
+    $("ia-lang").innerHTML = '<option value="">all languages</option>' + Object.keys(languages).sort()
+      .map((k) => `<option value="${esc(k)}">${esc(k)} (${num(languages[k])})</option>`).join("");
+    $("ia-morph").innerHTML = '<option value="">all forms</option><option value="yes">with morphology marked</option><option value="no">without</option>' +
+      Object.keys(rules).sort((a, b) => rules[b] - rules[a]).slice(0, 30).map((k) => `<option value="${esc(k)}">${esc(k)} (${num(rules[k])})</option>`).join("");
+    showLink();
+    $("ia-about").textContent = `${num(entry.rows)} pairs in ${num(entry.sets)} sets, ${num(entry.languages)} language labels; ` +
+      `${num(entry.marked)} pairs have morphology marked, ${num(entry.reviewed)} were reviewed.`;
+    apply();
+  }
+  function showLink() {
+    const link = current && links[current.slug];
+    $("ia-open").hidden = !link;
+    if (link) $("ia-open").href = link;
+  }
+  async function readChanges() {
+    if (!ENDPOINT) return;
+    try {
+      const r = await fetch(ENDPOINT);
+      const data = await r.json();
+      changes = {};
+      (data.changes || []).forEach((c) => { changes[`${c.sheet}\t${c.key}`] = c; });
+    } catch (e) {
+      say("Could not read the saved edits from Google Sheets. Reload to try again.", true);
+    }
+    // edits that have not gone out yet are newer than anything the sheet holds
+    queue.forEach((item) => {
+      if (item.clear) delete changes[`${item.sheet}\t${item.key}`];
+      else changes[`${item.sheet}\t${item.key}`] = { ...item, editor: identity.editor, saved: "not yet saved" };
+    });
+  }
+  async function start() {
+    recall();
+    const r = await fetch(`${BASE}index.json`);
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    INDEX = (await r.json()).sort((x, y) => x.sets - y.sets);
+    $("ia-edit").disabled = !ENDPOINT;
+    if (!ENDPOINT) $("ia-edit").title = "Saving to Google Sheets is not switched on yet";
+    await readChanges();
+    fillSheets();
+    await open(decodeURIComponent(location.hash.slice(1)));
+    if (queue.length) flush();
+  }
+
+  // ------------------------------------------------------------- events
+  function setEditing(on) {
+    editing = on;
+    brush = false;
+    gapping = false;
+    $("ia-gap").setAttribute("aria-pressed", "false");
+    $("ia-edit").setAttribute("aria-pressed", on ? "true" : "false");
+    $("ia-editbar").hidden = !on;
+    $("ia-brush").setAttribute("aria-pressed", "false");
+    apply();
+  }
+  $("ia-sheet").addEventListener("change", (e) => {
+    open(e.target.value).catch((err) => { $("ia-sets").innerHTML = `<div class="empty">The sheet could not be loaded (${esc(err.message)}).</div>`; });
+  });
+  $("ia-q").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(apply, 180); });
+  ["ia-lang", "ia-status", "ia-morph", "ia-sort"].forEach((id) => $(id).addEventListener("change", apply));
+  $("ia-more").addEventListener("click", draw);
+  $("ia-edit").addEventListener("click", () => {
+    if (editing) { setEditing(false); return; }
+    $("ia-editor").value = identity.editor;
+    $("ia-pass").value = identity.pass;
+    $("ia-login").hidden = false;
+    $("ia-editor").focus();
+  });
+  $("ia-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editor = $("ia-editor").value.trim(), pass = $("ia-pass").value;
+    $("ia-loginmsg").textContent = "Checking…";
+    try {
+      const res = await post({ action: "check", pass });
+      if (!res.ok) { $("ia-loginmsg").textContent = "That passphrase was not accepted."; return; }
+      identity = { editor, pass };
+      links = res.links || {};
+      showLink();
+      remember();
+      $("ia-loginmsg").textContent = "";
+      $("ia-login").hidden = true;
+      setEditing(true);
+      flush();
+    } catch (err) {
+      $("ia-loginmsg").textContent = `Google Sheets did not answer (${err.message}).`;
+    }
+  });
+  function setTool(useBrush, useGap) {
+    brush = useBrush;
+    gapping = useGap;
+    if (!useGap) picked = null;
+    $("ia-brush").setAttribute("aria-pressed", brush ? "true" : "false");
+    $("ia-gap").setAttribute("aria-pressed", gapping ? "true" : "false");
+    // the sets on the page are drawn again where they are, so the reader keeps their place
+    [...$("ia-sets").querySelectorAll("section.set")].forEach((section) => {
+      const hit = hits.find((h) => h.set.id === section.dataset.set);
+      if (hit) section.outerHTML = box(hit);
+    });
+    say(brush ? "Morphology mode: click a segment, or an ancestor letter for the whole set; × on a vertical line takes the compound boundary away (M or Esc to leave)"
+        : gapping ? "Gap mode: ← → move a segment one column at a time (or click it, then the arrow keys); × takes an ancestor segment out (G or Esc to leave)"
+        : "Typing mode: drag a segment to move it, + at the top adds an empty column");
+  }
+  $("ia-brush").addEventListener("click", () => setTool(!brush, false));
+  $("ia-gap").addEventListener("click", () => setTool(false, !gapping));
+  $("ia-sets").addEventListener("click", (e) => {
+    const col = e.target.closest("button.cadd");
+    if (col) {
+      // an empty column in that place, one wider than the widest row there
+      const section = col.closest("section.set");
+      const hit = hits.find((h) => h.set.id === section.dataset.set);
+      if (!hit) return;
+      const slot = +col.dataset.slot, set = hit.set;
+      set.want = set.want || {};
+      set.want[slot] = 1 + Math.max(set.want[slot] || 0,
+                                    ...hit.rows.map((p) => (layoutOf(p.cells).added[slot] || []).length));
+      redrawSet(set);
+      say("Empty column added: drag a segment into it, or type an ancestor segment at its top");
+      return;
+    }
+    const head = e.target.closest("button.amk, button.aseam, button.adel, button.aadd, button.aput, button.cdel");
+    if (head) {
+      const section = head.closest("section.set");
+      const set = SETS.find((s) => s.id === section.dataset.set);
+      const hit = hits.find((h) => h.set === set);
+      if (!set || !hit) return;
+      const first = hit.rows[0], tops = first.ranks.map((i) => first.cells[i].top);
+      if (head.classList.contains("aseam")) seamInSet(set, +head.dataset.k, head.dataset.seg, head.dataset.on === "1");
+      else if (head.classList.contains("amk")) markAncestorInSet(set, +head.dataset.k, head.dataset.seg);
+      else if (head.classList.contains("adel")) deleteAncestorInSet(set, +head.dataset.k, head.dataset.seg);
+      else if (head.classList.contains("cdel")) deleteColumnInSet(set, head.dataset.kind, +head.dataset.slot, +head.dataset.n, tops);
+      else {
+        // + becomes a small box for the new segment: Enter adds it, Esc leaves it
+        const field = document.createElement("input");
+        field.className = "anew";
+        if (head.classList.contains("aput")) {
+          field.dataset.slot = head.dataset.slot;
+          field.dataset.n = head.dataset.n;
+        } else {
+          field.dataset.pos = head.dataset.pos;
+        }
+        field.setAttribute("aria-label", head.getAttribute("aria-label"));
+        field.placeholder = "+";
+        head.replaceWith(field);
+        field.focus();
+      }
+      return;
+    }
+    const looked = e.target.closest("button.lookedagain");
+    if (looked) {
+      const pair = pairs.get(looked.closest("tr").dataset.key);
+      if (pair) lookedAgain(pair.set, [pair], looked.closest("section.set"));
+      return;
+    }
+    const button = e.target.closest("button.mk, button.gp, button.gsel");
+    if (!button) return;
+    const pair = pairs.get(button.closest("tr").dataset.key);
+    const i = +button.dataset.i;
+    if (button.classList.contains("gsel")) {
+      picked = { key: pair.key, i };
+      redraw(pair, button);
+      focusPicked();
+      say(`${pair.cells[i].bottom} picked: ← and → move it one column at a time`);
+      return;
+    }
+    if (button.classList.contains("gp")) {
+      step(pair, i, button.dataset.side === "left" ? -1 : 1, button);
+      return;
+    }
+    snapshot(pair);
+    toggleMorph(pair, i);
+    save(pair);
+    redraw(pair, button);
+  });
+  // gap mode: a segment moved one column (stepReflex); it stays picked for the arrow keys
+  function step(pair, i, dir, inside) {
+    snapshot(pair);
+    const seg = pair.cells[i] ? pair.cells[i].bottom : "";
+    const result = stepReflex(pair.cells, i, dir, pair.slots);
+    if (result.msg) { UNDO.pop(); say(result.msg, true); return; }
+    setRanks(pair);
+    save(pair);
+    picked = { key: pair.key, i: result.i };
+    redraw(pair, inside);
+    focusPicked();
+    say(`${seg} moved one column ${dir < 0 ? "left" : "right"}; U takes it back`);
+  }
+  // the picked segment's button gets the focus, so the arrow keys go on moving it
+  function focusPicked() {
+    if (!picked) return;
+    const tr = [...$("ia-sets").querySelectorAll("tr[data-key]")].find((t) => t.dataset.key === picked.key);
+    const b = tr && tr.querySelector(`button.gsel[data-i="${picked.i}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }
+  $("ia-sets").addEventListener("change", (e) => {
+    if (e.target.classList.contains("setcheck")) {
+      const set = SETS.find((s) => s.id === e.target.dataset.id);
+      toggleCheck(set, e.target.checked);
+      e.target.closest("h3").querySelector(".oks").innerHTML = checkLabel(set);
+      showChecked();
+      fillSheets();
+      if (checkedAway(set, $("ia-status").value)) leave(set, e.target.closest("section.set"));
+      return;
+    }
+    if (e.target.classList.contains("setagain")) {
+      const set = SETS.find((s) => s.id === e.target.dataset.id);
+      if (set && e.target.checked) lookedAgain(set, set.rows.filter((p) => p.again), e.target.closest("section.set"));
+      return;
+    }
+    if (e.target.classList.contains("setproblem")) {
+      const set = SETS.find((s) => s.id === e.target.dataset.id);
+      toggleProblem(set, e.target.checked);
+      showChecked();
+      // the view of rows to look at again keeps problem sets
+      if ($("ia-status").value !== "again") leave(set, e.target.closest("section.set"));
+      return;
+    }
+    if (e.target.classList.contains("acell") || e.target.classList.contains("aslot")) {
+      // the ancestor at the top of a table, typed in: changed in every row of the set
+      const section = e.target.closest("section.set");
+      const hit = hits.find((h) => h.set.id === section.dataset.set);
+      if (!hit) return;
+      const first = hit.rows[0], tops = first.ranks.map((i) => first.cells[i].top);
+      if (e.target.classList.contains("aslot")) {
+        if (!e.target.value.trim()) return;
+        ancestorIntoColumnInSet(hit.set, +e.target.dataset.slot, +e.target.dataset.n, e.target.value, tops);
+      } else {
+        renameAncestorInSet(hit.set, +e.target.dataset.k, e.target.dataset.seg, e.target.value);
+      }
+      return;
+    }
+    const tr = e.target.closest("tr[data-key]");
+    if (!tr) return;
+    const pair = pairs.get(tr.dataset.key);
+    if (e.target.classList.contains("slotin")) {
+      // a segment typed into this row's gap in a green or outlined column
+      if (!e.target.value.trim()) return;
+      snapshot(pair);
+      const msg = insertReflex(pair.cells, +e.target.dataset.slot, +e.target.dataset.n, e.target.value, e.target.dataset.green === "1");
+      if (msg) { UNDO.pop(); say(msg, true); return; }
+      setRanks(pair);
+      save(pair);
+      redraw(pair, e.target);
+      return;
+    }
+    if (e.target.classList.contains("cell")) {
+      const i = +e.target.dataset.i, cell = pair.cells[i], value = clean(e.target.value);
+      if (!cell || value === cell.bottom) return;
+      snapshot(pair);
+      if (isMark(value) || isMark(cell.bottom) || pair.cells.some((c) => isMark(c.bottom))) {
+        // a mark put in, changed or taken out: its partner cells read differently too, so the
+        // whole row is drawn again
+        cell.bottom = value;
+        if (cell.top === ADDED && value === GAP) { cell.morph = false; tidy(pair.cells); setRanks(pair); }
+        save(pair);
+        redraw(pair, e.target);
+        return;
+      }
+      if (cell.top === ADDED) {
+        // a suffix or unplaced segment emptied leaves its column empty in this row (the row's
+        // later segments keep their columns)
+        if (value === GAP) {
+          cell.bottom = GAP;
+          cell.morph = false;
+          tidy(pair.cells);
+          setRanks(pair);
+          save(pair);
+          redraw(pair, e.target);
+          return;
+        }
+        cell.bottom = value;
+        save(pair);
+        return;
+      }
+      cell.bottom = value;
+      const td = e.target.closest("td");
+      const was = pair.baseRanks[pair.ranks.indexOf(i)];
+      td.classList.toggle("lost", cell.bottom === GAP);
+      td.classList.toggle("c", cell.bottom !== GAP && cell.bottom !== cell.top);
+      td.classList.toggle("fix", !was || was.bottom !== cell.bottom || was.morph !== cell.morph);
+    } else if (e.target.classList.contains("exclude")) {
+      snapshot(pair);
+      pair.status = e.target.checked ? "excluded" : (/excluded/.test(pair.base[3]) ? "machine" : pair.base[3]);
+      tr.classList.toggle("ex", e.target.checked);
+    } else if (e.target.classList.contains("uncertain")) {
+      snapshot(pair);
+      pair.status = e.target.checked ? "uncertain" : (pair.base[3] === "uncertain" ? "machine" : pair.base[3]);
+      save(pair);
+      showChecked();
+      if ($("ia-status").value !== "edited") {
+        const section = tr.closest("section.set");
+        tr.remove();
+        if (!section.querySelector("tbody tr")) section.remove();
+      }
+      return;
+    } else if (e.target.classList.contains("note")) {
+      snapshot(pair);
+      pair.note = e.target.value.trim();
+    } else return;
+    save(pair);
+  });
+  // in a segment cell: Enter goes to the next cell, Esc leaves the cell (so that the keys
+  // below work again)
+  $("ia-sets").addEventListener("keydown", (e) => {
+    const input = e.target;
+    if (input.classList && (input.classList.contains("acell") || input.classList.contains("aslot"))) {
+      // the ancestor's boxes: Enter makes the change, Esc leaves the box as it was
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.preventDefault();
+      if (e.key === "Escape") input.value = input.defaultValue;
+      input.blur();
+      return;
+    }
+    if (input.classList && input.classList.contains("anew")) {
+      // the box for a segment to add to the ancestor
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.preventDefault();
+      const section = input.closest("section.set");
+      const hit = hits.find((h) => h.set.id === section.dataset.set);
+      if (!hit) return;
+      if (e.key === "Escape" || !input.value.trim()) { redrawSet(hit.set); return; }
+      const first = hit.rows[0], tops = first.ranks.map((i) => first.cells[i].top);
+      if (input.dataset.slot !== undefined) ancestorIntoColumnInSet(hit.set, +input.dataset.slot, +input.dataset.n, input.value, tops);
+      else insertAncestorInSet(hit.set, +input.dataset.pos, input.value, tops);
+      return;
+    }
+    if (!input.classList || !input.classList.contains("cell")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      input.blur();
+      return;
+    }
+    if (e.key !== "Enter") return;
+    const tr = input.closest("tr[data-key]");
+    e.preventDefault();
+    const all = [...$("ia-sets").querySelectorAll("input.cell")];
+    const next = all[all.indexOf(input) + 1];
+    const nextRow = next && next.closest("tr[data-key]"), nextI = next ? +next.dataset.i : 0;
+    input.blur();
+    if (next && next.isConnected) next.focus();
+    // the row was drawn again (an emptied suffix was taken out): find the cell anew
+    else if (nextRow) focusCell(pairs.get(nextRow.dataset.key), nextRow === tr ? nextI - 1 : nextI);
+  });
+  // keys while editing, when no text field has the cursor: M switches morphology mode on or
+  // off, G gap mode, Esc goes back to typing, U takes back the last change
+  window.addEventListener("keydown", (e) => {
+    if (!editing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== "checkbox")) return;
+    const key = e.key.toLowerCase();
+    if (gapping && picked && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      const pair = pairs.get(picked.key);
+      const tr = [...$("ia-sets").querySelectorAll("tr[data-key]")].find((t) => t.dataset.key === picked.key);
+      if (pair && tr && pair.cells[picked.i]) {
+        e.preventDefault();
+        step(pair, picked.i, e.key === "ArrowLeft" ? -1 : 1, tr);
+        return;
+      }
+    }
+    if (key === "m") setTool(!brush, false);
+    else if (key === "g") setTool(false, !gapping);
+    else if (key === "escape" && (brush || gapping)) setTool(false, false);
+    else if (key === "u") undoLast();
+    else return;
+    e.preventDefault();
+  });
+  // ------------------------------------------------------------- dragging
+  // While editing, in any mode, a reflex segment dragged within its row goes onto a gap under
+  // an ancestor segment, or into a green or outlined column (before the segment the row has
+  // there, or after its others); an ancestor letter dragged onto a green or outlined column
+  // goes there in every row of the set. A drag starts once the pointer leaves the cell, so a
+  // click still types, marks, or moves as before. + in typing mode adds an empty column.
+  let drag = null, swallowClick = false;
+  function dragSource(el) {
+    if (!editing || !el.closest) return null;
+    if (el.closest("button.cadd, button.aseam, button.aadd, button.adel, button.aput, button.cdel, input.anew, input.slotin, input.aslot, td.tools")) return null;
+    const td = el.closest("td.seg");
+    if (td) {
+      const tr = td.closest("tr[data-key]");
+      const pair = tr && pairs.get(tr.dataset.key);
+      const i = td.dataset.i === undefined ? NaN : +td.dataset.i;
+      if (!pair || Number.isNaN(i) || !pair.cells[i] || pair.cells[i].bottom === GAP) return null;
+      return { kind: "reflex", el: td, pair, i, label: pair.cells[i].bottom };
+    }
+    const th = el.closest("tr.anc th[data-k]");
+    if (th) {
+      const hit = hits.find((h) => h.set.id === th.closest("section.set").dataset.set);
+      if (!hit) return null;
+      return { kind: "ancestor", el: th, hit, k: +th.dataset.k, label: th.dataset.seg };
+    }
+    return null;
+  }
+  // the cell under the pointer that the dragged segment can go to, if any
+  function dropTarget(source, x, y) {
+    const el = document.elementFromPoint(x, y);
+    if (!el || !el.closest) return null;
+    if (source.kind === "reflex") {
+      const td = el.closest("td.seg");
+      if (!td || td.closest("tr") !== source.el.closest("tr")) return null;
+      if (td.dataset.slot !== undefined) return { el: td, target: { kind: "added", p: +td.dataset.slot, n: +td.dataset.n } };
+      if (td.dataset.i === undefined) return null;
+      const i = +td.dataset.i, p = source.pair.ranks.indexOf(i);
+      if (p < 0) return null;
+      return { el: td, target: { kind: "rank", p }, full: i !== source.i && source.pair.cells[i].bottom !== GAP };
+    }
+    const th = el.closest("tr.anc th.add[data-slot]");
+    if (!th || th.closest("section.set") !== source.el.closest("section.set")) return null;
+    return { el: th, target: { p: +th.dataset.slot, n: +th.dataset.n } };
+  }
+  function endDrag(d) {
+    if (d.ghost) d.ghost.remove();
+    if (d.over) d.over.classList.remove("dropok", "dropno");
+    d.source.el.classList.remove("dragfrom");
+    document.body.classList.remove("ia-dragging");
+  }
+  $("ia-sets").addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.pointerType === "touch") return;
+    const source = dragSource(e.target);
+    drag = source ? { source, on: false, ghost: null, over: null } : null;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (!drag.on) {
+      const r = drag.source.el.getBoundingClientRect();
+      if (e.clientX >= r.left - 2 && e.clientX <= r.right + 2 && e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2) return;
+      if (!drag.source.el.isConnected) { drag = null; return; }
+      drag.on = true;
+      const active = document.activeElement;
+      if (active && active !== document.body && active.blur) active.blur();
+      drag.ghost = document.createElement("div");
+      drag.ghost.className = "ia-ghost";
+      drag.ghost.textContent = drag.source.label;
+      document.body.appendChild(drag.ghost);
+      document.body.classList.add("ia-dragging");
+      drag.source.el.classList.add("dragfrom");
+    }
+    const selection = window.getSelection && window.getSelection();
+    if (selection) selection.removeAllRanges();
+    drag.ghost.style.left = `${e.clientX + 12}px`;
+    drag.ghost.style.top = `${e.clientY + 8}px`;
+    const hit = dropTarget(drag.source, e.clientX, e.clientY);
+    if (drag.over && (!hit || drag.over !== hit.el)) drag.over.classList.remove("dropok", "dropno");
+    drag.over = hit ? hit.el : null;
+    if (hit) hit.el.classList.add(hit.full ? "dropno" : "dropok");
+  });
+  window.addEventListener("pointerup", (e) => {
+    const d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    endDrag(d);
+    // the click that ends a drag does nothing else
+    swallowClick = true;
+    setTimeout(() => { swallowClick = false; }, 0);
+    if (!d.source.el.isConnected) return;
+    const hit = dropTarget(d.source, e.clientX, e.clientY);
+    if (!hit) {
+      say(d.source.kind === "reflex"
+        ? "Drop the segment on a gap in its own row, or on a green or outlined column; + adds an empty column"
+        : "Drop the ancestor letter on a green or outlined column at the top of its table; + adds an empty column", true);
+      return;
+    }
+    if (d.source.kind === "reflex") {
+      const pair = d.source.pair;
+      snapshot(pair);
+      const msg = moveReflex(pair.cells, d.source.i, hit.target);
+      if (msg) { UNDO.pop(); say(msg, true); return; }
+      setRanks(pair);
+      save(pair);
+      redraw(pair, d.source.el);
+      say(`${d.source.label} moved; U takes it back`);
+      return;
+    }
+    const { hit: table, k, label } = d.source;
+    const first = table.rows[0], tops = first.ranks.map((i) => first.cells[i].top);
+    moveAncestorInSet(table.set, k, hit.target.p, hit.target.n, tops, label);
+  });
+  window.addEventListener("pointercancel", () => { if (drag && drag.on) endDrag(drag); drag = null; });
+  $("ia-sets").addEventListener("click", (e) => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  // no native dragging of the text in a box while editing
+  $("ia-sets").addEventListener("dragstart", (e) => { if (editing) e.preventDefault(); });
+
+  window.addEventListener("online", flush);
+  start().catch((e) => {
+    $("ia-sets").innerHTML = `<div class="empty">The alignments could not be loaded (${esc(e.message)}). Reload the page to try again.</div>`;
+  });
+})();

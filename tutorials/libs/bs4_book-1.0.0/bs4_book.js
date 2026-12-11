@@ -1,1 +1,137 @@
-async function searchFuse(e,t){var o;(await fuse,fuse)?(q=e,o=fuse.search(e,{limit:20}).filter(e=>e.score<=.75).map(e=>e.item)):o=[];t(o)}function changeTooltipMessage(e,t){var o=e.getAttribute("data-original-title");e.setAttribute("data-original-title",t),$(e).tooltip("show"),e.setAttribute("data-original-title",o)}var fuse,q;$(function(){var e=new URL(window.location.href).searchParams.get("q"),t=new Mark("main");e&&t.mark(e,{accuracy:{value:"complementary",limiters:[",",".",":","/"]}}),$('[data-toggle="popover"]').popover({container:"body",html:!0,trigger:"focus",placement:"top",sanitize:!1}),$('[data-toggle="tooltip"]').tooltip()}),$(function(){$("#search").focus(async function(e){if(!fuse){$(e.target).addClass("loading");var t=await fetch("search.json"),o=await t.json();fuse=new Fuse(o,{keys:["heading","text","code"],ignoreLocation:!0,ignoreFieldNorm:!0,threshold:.1,includeMatches:!0,includeScore:!0}),$(e.target).removeClass("loading")}});var e={autoselect:!0,debug:!0,hint:!1,minLength:2};$("#search").autocomplete(e,[{name:"content",source:searchFuse,templates:{suggestion:e=>e.chapter==e.heading?`${e.chapter}`:`${e.chapter} /<br> ${e.heading}`}}]).on("autocomplete:selected",function(e,t){window.location.href=t.path+"?q="+q+"#"+t.id})}),$(document).ready(function(){if(ClipboardJS.isSupported()){$("<button type='button' class='btn btn-copy' title='Copy to clipboard' aria-label='Copy to clipboard' data-toggle='popover' data-placement='top' data-trigger='hover'><i class='bi'></i></button>").appendTo("div.sourceCode"),$(".btn-copy").tooltip({container:"body",boundary:"window"});var t=new ClipboardJS(".btn-copy",{text:function(e){return e.parentNode.textContent}});t.on("success",function(e){const t=e.trigger;changeTooltipMessage(t,"Copied!"),t.classList.add("btn-copy-checked"),setTimeout(function(){t.classList.remove("btn-copy-checked")},2e3),e.clearSelection()}),t.on("error",function(){changeTooltipMessage(e.trigger,"Press Ctrl+C or Command+C to copy")})}});
+$(function () {
+  var url = new URL(window.location.href);
+  var toMark = url.searchParams.get("q");
+  var mark = new Mark("main");
+  if (toMark) {
+    mark.mark(toMark, {
+      accuracy: {
+        value: "complementary",
+        limiters: [",", ".", ":", "/"],
+      }
+    });
+  }
+
+  // Activate popovers
+  $('[data-toggle="popover"]').popover({
+    container: 'body',
+    html: true,
+    trigger: 'focus',
+    placement: "top",
+    sanitize: false,
+  });
+  $('[data-toggle="tooltip"]').tooltip();
+})
+
+// Search ----------------------------------------------------------------------
+
+var fuse;
+
+$(function () {
+  // Initialise search index on focus
+  $("#search").focus(async function(e) {
+    if (fuse) {
+      return;
+    }
+
+    $(e.target).addClass("loading");
+
+    var response = await fetch('search.json');
+    var data = await response.json();
+
+    var options = {
+      keys: ["heading", "text", "code"],
+      ignoreLocation: true,
+      ignoreFieldNorm: true,
+      threshold: 0.1,
+      includeMatches: true,
+      includeScore: true,
+    };
+    fuse = new Fuse(data, options);
+
+    $(e.target).removeClass("loading");
+  });
+
+  // Use algolia autocomplete
+  var options = {
+    autoselect: true,
+    debug: true,
+    hint: false,
+    minLength: 2,
+  };
+
+  $("#search").autocomplete(options, [
+    {
+      name: "content",
+      source: searchFuse,
+      templates: {
+        suggestion: (s) => {
+          if (s.chapter == s.heading) {
+            return `${s.chapter}`;
+          } else {
+            return `${s.chapter} /<br> ${s.heading}`;
+          }
+        },
+      },
+    },
+  ]).on('autocomplete:selected', function(event, s) {
+    window.location.href = s.path + "?q=" + q + "#" + s.id;
+  });
+});
+
+var q;
+async function searchFuse(query, callback) {
+  await fuse;
+
+  var items;
+  if (!fuse) {
+    items = [];
+  } else {
+    q = query;
+    var results = fuse.search(query, { limit: 20 });
+    items = results
+      .filter((x) => x.score <= 0.75)
+      .map((x) => x.item);
+  }
+
+  callback(items);
+}
+
+// Copy to clipboard -----------------------------------------------------------
+
+function changeTooltipMessage(element, msg) {
+  var tooltipOriginalTitle=element.getAttribute('data-original-title');
+  element.setAttribute('data-original-title', msg);
+  $(element).tooltip('show');
+  element.setAttribute('data-original-title', tooltipOriginalTitle);
+}
+
+$(document).ready(function() {
+  if(ClipboardJS.isSupported()) {
+    // Insert copy buttons
+    var copyButton = "<button type='button' class='btn btn-copy' title='Copy to clipboard' aria-label='Copy to clipboard' data-toggle='popover' data-placement='top' data-trigger='hover'><i class='bi'></i></button>";
+    $(copyButton).appendTo("div.sourceCode");
+    // Initialize tooltips:
+    $('.btn-copy').tooltip({container: 'body', boundary: 'window'});
+
+    // Initialize clipboard:
+    var clipboard = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return trigger.parentNode.textContent;
+      }
+    });
+
+    clipboard.on('success', function(e) {
+      const btn = e.trigger;
+      changeTooltipMessage(btn, 'Copied!');
+      btn.classList.add('btn-copy-checked');
+      setTimeout(function() {
+        btn.classList.remove('btn-copy-checked');
+      }, 2000);
+      e.clearSelection();
+    });
+
+    clipboard.on('error', function() {
+      changeTooltipMessage(e.trigger,'Press Ctrl+C or Command+C to copy');
+    });
+  };
+});
