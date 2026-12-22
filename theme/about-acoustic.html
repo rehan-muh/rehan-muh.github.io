@@ -1,0 +1,31 @@
+<template id="acoustic-figure-template">
+  <figure class="acoustic-signature">
+    <img
+      src="assets/img/acoustic-signature.webp"
+      alt="Artistic illustration of a speech waveform and spectrogram."
+      width="1200"
+      height="400"
+      decoding="async"
+    >
+    <figcaption>
+      Acoustic phonetics / Illustrative study
+    </figcaption>
+  </figure>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const links = document.querySelector(
+    ".quarto-about-trestles .about-entity .about-links"
+  );
+
+  const template = document.getElementById(
+    "acoustic-figure-template"
+  );
+
+  if (!links || !template) return;
+  if (document.querySelector(".acoustic-signature")) return;
+
+  links.after(template.content.cloneNode(true));
+});
+</script>

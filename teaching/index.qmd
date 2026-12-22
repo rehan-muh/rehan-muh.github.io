@@ -1,6 +1,7 @@
 ---
 title: Teaching
 title-block-banner: false
+toc: false
 ---
 
 <!-- Generated from _data/cv.yml by _tools/build_pages.py. Edit cv.yml, not this file. -->
@@ -9,15 +10,15 @@ title-block-banner: false
 
 |  |  |
 |---|---|
-| Sum. 2026 | **Instructor of Record**<br>LING-20, Introduction to Linguistic Analysis, UCLA. Faculty Supervisor: Prof. Stefan Keine |
-| Spr. 2026 | **Teaching Assistant**<br>LING-110, Introduction to Historical Linguistics, UCLA. Instructor of Record: Dr. Thomas Motter |
-| 2026 | **Teaching Assistant**<br>CLS 52, Greco-Roman Technologies: Materials, Monuments, Machines, UCLA. Instructor of Record: Prof. Sarah Beckmann |
-| 2025 | **Teaching Assistant**<br>CLS 51, Art and Archaeology of Ancient Greece, UCLA. Instructor of Record: Prof. John Papadopoulos |
-| 2025 | **Instructor of Record**<br>LING-110, Introduction to Historical Linguistics, UCLA. Faculty Supervisor: Prof. Stefan Keine |
-| 2025 | **Undergraduate Supervisor**<br>LING-197, Infants' Discrimination of Phonetic Contrasts, UCLA. Faculty Supervisor: Prof. Megha Sundara |
-| 2025 | **Teaching Assistant**<br>LING-20, Introduction to Linguistic Analysis, UCLA. Instructor of Record: Prof. Ben Eischens and Prof. Anoop Mahajan |
-| Fall 2024 | **Teaching Assistant**<br>LING-110, Introduction to Historical Linguistics, UCLA. Instructor of Record: Prof. David Goldstein |
-| Sum. 2024 | **Teaching Assistant**<br>LING-1, Introduction to the Study of Language, UCLA. Instructor of Record: Corrina Fuller |
+| <span class="teaching-date">Sum. 2026</span><br><span class="teaching-code">LING-20</span> | <strong class="teaching-course">Introduction to Linguistic Analysis</strong><br><span class="teaching-role">Instructor of Record</span><br><span class="teaching-faculty">Faculty Supervisor: Prof. Stefan Keine</span> |
+| <span class="teaching-date">Spr. 2026</span><br><span class="teaching-code">LING-110</span> | <strong class="teaching-course">Introduction to Historical Linguistics</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Dr. Thomas Motter</span> |
+| <span class="teaching-date">2026</span><br><span class="teaching-code">CLS 52</span> | <strong class="teaching-course">Greco-Roman Technologies: Materials, Monuments, Machines</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Prof. Sarah Beckmann</span> |
+| <span class="teaching-date">2025</span><br><span class="teaching-code">CLS 51</span> | <strong class="teaching-course">Art and Archaeology of Ancient Greece</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Prof. John Papadopoulos</span> |
+| <span class="teaching-date">2025</span><br><span class="teaching-code">LING-110</span> | <strong class="teaching-course">Introduction to Historical Linguistics</strong><br><span class="teaching-role">Instructor of Record</span><br><span class="teaching-faculty">Faculty Supervisor: Prof. Stefan Keine</span> |
+| <span class="teaching-date">2025</span><br><span class="teaching-code">LING-197</span> | <strong class="teaching-course">Infants' Discrimination of Phonetic Contrasts</strong><br><span class="teaching-role">Undergraduate Supervisor</span><br><span class="teaching-faculty">Faculty Supervisor: Prof. Megha Sundara</span> |
+| <span class="teaching-date">2025</span><br><span class="teaching-code">LING-20</span> | <strong class="teaching-course">Introduction to Linguistic Analysis</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Prof. Ben Eischens and Prof. Anoop Mahajan</span> |
+| <span class="teaching-date">Fall 2024</span><br><span class="teaching-code">LING-110</span> | <strong class="teaching-course">Introduction to Historical Linguistics</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Prof. David Goldstein</span> |
+| <span class="teaching-date">Sum. 2024</span><br><span class="teaching-code">LING-1</span> | <strong class="teaching-course">Introduction to the Study of Language</strong><br><span class="teaching-role">Teaching Assistant</span><br><span class="teaching-faculty">Instructor of Record: Corrina Fuller</span> |
 
 : {tbl-colwidths="[20,80]"}
 
@@ -25,6 +26,6 @@ title-block-banner: false
 
 |  |  |
 |---|---|
-| Fall 2021 | **Instructor**<br>ALS-102, Urdu, Grinnell College |
+| <span class="teaching-date">Fall 2021</span><br><span class="teaching-code">ALS-102</span> | <strong class="teaching-course">Urdu</strong><br><span class="teaching-role">Instructor</span> |
 
 : {tbl-colwidths="[20,80]"}

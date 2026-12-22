@@ -1,3 +1,4 @@
+
 ---
 title: Presentations
 title-block-banner: false
@@ -10,6 +11,9 @@ listing:
     categories: numbered
     template: ../theme/pub-listing.ejs
 css: ../theme/pub-listing.css
+include-after-body: ../theme/mobile-category-filter.html
+resources:
+  - ../theme/mobile-category-filter.js
 filters:
   - ../theme/remove-stray-divfence.lua
 ---

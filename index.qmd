@@ -1,9 +1,14 @@
 ---
 title: Muhammad Rehan
-subtitle: \[mɔːˈhʌmʌd reɪˈhan\]<br>PhD student in the [Program in Indo-European Studies](https://pies.ucla.edu/person/muhammad-rehan-rehan/) at UCLA
+subtitle: |
+  <span class="profile-ipa">[mɔːˈhʌmʌd reɪˈhan]</span><br>
+  <span class="profile-institution">University of California, Los Angeles</span>
+  <span class="profile-affiliation">PhD student in the <a href="https://pies.ucla.edu/person/muhammad-rehan-rehan/">Program in Indo-European Studies</a></span>
 image: assets/img/prof_pic.jpg
+image-alt: "Portrait of Muhammad Rehan"
 toc: false
 page-layout: full
+include-after-body: theme/about-acoustic.html
 about:
   id: hero-heading
   template: trestles
@@ -28,22 +33,65 @@ about:
       target: _blank
 ---
 
-:::{#hero-heading}
+:::::: {#hero-heading}
 
 I am a 4th year PhD student in the Program in Indo-European Studies at UCLA. Trained as a historical linguist, Indo-Europeanist, and a phonologist, I am broadly interested in the evolution and spatial distributions of phonological variables. To study this, I combine Bayesian spatial and phylogenetic models with large-scale analyses of phonetic and experimental data.
 
 Please look around and feel free to contact me with questions about any of my work and requests for code. I am also very happy to collaborate on projects if you see something on the site that catches your eye!
 
-## Research Interests
+## Research interests
 
-- historical linguistics
-- phonological typology
-- Bayesian phylogenetics
-- spatial statistics
-- experimental phonetics
-- Indo-European philology
-- digital humanities
-- archaeology
+::::: {.research-index}
+
+:::: {.research-area}
+
+::: {.research-number}
+01
+:::
+
+::: {.research-description}
+
+### Language & sound
+
+Historical linguistics · Phonological typology · Experimental phonetics
+
+:::
+
+::::
+
+:::: {.research-area}
+
+::: {.research-number}
+02
+:::
+
+::: {.research-description}
+
+### Quantitative methods
+
+Bayesian phylogenetics · Spatial statistics
+
+:::
+
+::::
+
+:::: {.research-area}
+
+::: {.research-number}
+03
+:::
+
+::: {.research-description}
+
+### Historical & cultural inquiry
+
+Indo-European philology · Digital humanities · Archaeology
+
+:::
+
+::::
+
+:::::
 
 {{< include _recent.md >}}
 
@@ -53,4 +101,4 @@ Dodd 74, Dodd Hall\
 390 Portola Plaza\
 Los Angeles, CA 90095
 
-:::
+::::::

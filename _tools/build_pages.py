@@ -150,18 +150,68 @@ def presentations_yaml(cv, self_name):
 
 def teaching_page(cv):
     groups = []
+
     for row in section(cv, "Teaching Experience")["contents"]:
         institution = row.get("institution", "")
         name = "Grinnell College" if "Grinnell College" in institution else "UCLA"
+
         if not groups or groups[-1][0] != name:
             groups.append((name, []))
+
         groups[-1][1].append(row)
-    out = [front_matter({"title": "Teaching", "title-block-banner": False})]
+
+    out = [front_matter({
+        "title": "Teaching",
+        "title-block-banner": False,
+        "toc": False
+    })]
+
     for name, rows in groups:
         out.append(f"## {md(name)}\n")
-        out.append(table(
-            (md(r.get("year", "")), f"**{md(r['title'])}**<br>{md(r.get('institution', ''))}")
-            for r in rows))
+
+        entries = []
+
+        for r in rows:
+            year = md(r.get("year", ""))
+            role = md(r.get("title", ""))
+            details = r.get("institution", "")
+
+            # Separate course and faculty information.
+            course, separator, faculty = details.partition(f", {name}")
+            code, comma, course_title = course.partition(",")
+
+            if separator and comma and course_title.strip():
+                date_cell = (
+                    f'<span class="teaching-date">{year}</span><br>'
+                    f'<span class="teaching-code">{md(code.strip())}</span>'
+                )
+
+                content = (
+                    f'<strong class="teaching-course">'
+                    f'{md(course_title.strip())}</strong><br>'
+                    f'<span class="teaching-role">{role}</span>'
+                )
+
+                faculty = faculty.removeprefix(".").strip()
+
+                if faculty:
+                    content += (
+                        f'<br><span class="teaching-faculty">'
+                        f'{md(faculty)}</span>'
+                    )
+
+            else:
+                # Preserve differently formatted entries.
+                date_cell = year
+                content = (
+                    f'<strong class="teaching-course">{role}</strong>'
+                    f'<br>{md(details)}'
+                )
+
+            entries.append((date_cell, content))
+
+        out.append(table(entries))
+
     return "\n".join(out)
 
 

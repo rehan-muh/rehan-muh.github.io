@@ -1,0 +1,244 @@
+/* ============================================================
+   TEACHING
+   Muhammad Rehan
+
+   Academic visual identity
+   Based on the CV design system.
+   ============================================================ */
+
+
+/* 01. Design tokens and page scope */
+
+body:has(main .teaching-course) {
+  --teaching-graphite: #202428;
+  --teaching-ink: #233E59;
+  --teaching-muted: #5D6870;
+  --teaching-rule: #DADDDC;
+}
+
+body:has(main .teaching-course) main.content {
+  counter-reset: teaching-section;
+}
+
+
+/* 02. Editorial masthead */
+
+body:has(main .teaching-course) h1.title {
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  color: var(--teaching-graphite);
+  margin-bottom: 0;
+}
+
+body:has(main .teaching-course) h1.title::before {
+  content: "ACADEMIC INSTRUCTION";
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--teaching-muted);
+  margin-bottom: 0.75rem;
+}
+
+body:has(main .teaching-course) #title-block-header {
+  margin-bottom: 2.5rem;
+}
+
+
+/* 03. Institutional headings */
+
+body:has(main .teaching-course) main section.level2 {
+  counter-increment: teaching-section;
+  margin-top: 3rem;
+}
+
+body:has(main .teaching-course) main section.level2 > h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  color: var(--teaching-ink);
+  margin: 0 0 0.5rem;
+  padding: 0 0 0.8rem;
+  border-bottom: 1px solid var(--teaching-ink);
+}
+
+body:has(main .teaching-course)
+main section.level2 > h2::before {
+  content: counter(teaching-section, decimal-leading-zero);
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--teaching-muted);
+  margin-right: 1rem;
+  vertical-align: 0.2em;
+}
+
+
+/* 04. Academic tables */
+
+body:has(main .teaching-course) main .table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  border-top: 0;
+  border-bottom: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--teaching-graphite);
+}
+
+body:has(main .teaching-course) main .table tbody td {
+  padding: 1.2rem 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--teaching-rule);
+  background-color: transparent;
+  box-shadow: none;
+}
+
+body:has(main .teaching-course)
+main .table tbody td:first-child {
+  padding-right: 1.5rem;
+}
+
+body:has(main .teaching-course)
+main .table tbody td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+body:has(main .teaching-course)
+main .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body:has(main .teaching-course) main .table thead th {
+  padding: 0;
+  border: 0;
+  line-height: 0;
+}
+
+
+/* 05. Dates and course codes */
+
+.teaching-date {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--teaching-ink);
+}
+
+.teaching-code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--teaching-muted);
+}
+
+
+/* 06. Course hierarchy */
+
+.teaching-course {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--teaching-graphite);
+}
+
+.teaching-role {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--teaching-ink);
+}
+
+.teaching-faculty {
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--teaching-muted);
+}
+
+
+/* 07. Mobile layout */
+
+@media (max-width: 767.98px) {
+
+  body:has(main .teaching-course) h1.title {
+    font-size: clamp(3rem, 12vw, 4rem);
+  }
+
+  body:has(main .teaching-course) #title-block-header {
+    margin-bottom: 2rem;
+  }
+
+  body:has(main .teaching-course) main section.level2 {
+    margin-top: 2.25rem;
+  }
+
+  body:has(main .teaching-course) main .table,
+  body:has(main .teaching-course) main .table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  body:has(main .teaching-course) main .table colgroup {
+    display: none;
+  }
+
+  body:has(main .teaching-course) main .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--teaching-rule);
+  }
+
+  body:has(main .teaching-course) main .table tbody td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  body:has(main .teaching-course)
+  main .table tbody td:first-child {
+    padding: 0;
+  }
+
+  body:has(main .teaching-course)
+  main .table tbody td:first-child br {
+    display: none;
+  }
+
+  .teaching-code {
+    margin-left: 0.75rem;
+  }
+
+  .teaching-course {
+    font-size: 1.05rem;
+  }
+
+  .teaching-role {
+    font-size: 0.88rem;
+  }
+
+  .teaching-faculty {
+    font-size: 0.85rem;
+  }
+
+  body:has(main .teaching-course)
+  main .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+}

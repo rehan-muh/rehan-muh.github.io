@@ -1,27 +1,30 @@
+
 /* ============================================================
-   Publication Listing Styles
-   Place this in your project's custom.css (or a dedicated
-   pub-listing.css and @import it from custom.css).
+   Academic Publication & Presentation Listings
+   Muhammad Rehan
+
+   Shared listing styles and Swiss-inspired academic archives.
    ============================================================ */
 
-/* ── Container ─────────────────────────────────────────────── */
+
+/* ============================================================
+   01. Shared listing foundations
+   ============================================================ */
+
 .pub-listing {
   margin-top: 1rem;
 }
 
-/* ── Individual entry ───────────────────────────────────────── */
 .pub-item {
   margin-bottom: 0.5rem;
 }
 
-/* ── Divider ────────────────────────────────────────────────── */
 hr.pub-divider {
   width: 90%;
   margin: 0.75rem 0;
   border-color: #dee2e6;
 }
 
-/* ── Line 1 – Citation ──────────────────────────────────────── */
 .pub-citation {
   margin-bottom: 0.3rem;
   line-height: 1.55;
@@ -36,12 +39,10 @@ hr.pub-divider {
 }
 
 .pub-doi {
-/*  font-size: 0.88em; */
   color: #555;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
-/* ── Line 2 – Links row ─────────────────────────────────────── */
 .pub-links {
   display: flex;
   flex-wrap: wrap;
@@ -50,10 +51,13 @@ hr.pub-divider {
   margin-bottom: 0.3rem;
 }
 
-/* The buttons (.pub-btn) are styled in styles.css, so that the home and CV
-   pages share them. */
+/* Shared resource buttons are defined in styles.css. */
 
-/* ── Line 3 – Awards ────────────────────────────────────────── */
+
+/* ============================================================
+   02. Supplementary academic information
+   ============================================================ */
+
 .pub-awards {
   color: #7c4700;
   margin-bottom: 0.25rem;
@@ -64,29 +68,23 @@ hr.pub-divider {
   color: #b45309;
 }
 
-/* ── Line 4 – Media coverage ─────────────────────────────────── */
-.pub-coverage {
-/*  font-size: 0.875rem; */
-  color: #444;
-  margin-bottom: 0.25rem;
-  line-height: 1.45;
-}
-
-/* ── Line 5 – Invited presentations ─────────────────────────── */
+.pub-coverage,
 .pub-presentations {
-/*  font-size: 0.875rem; */
   color: #444;
   margin-bottom: 0.25rem;
   line-height: 1.45;
 }
 
-/* Shared label style */
 .pub-label {
   font-weight: 600;
   color: #222;
 }
 
-/* ── Line 6 – Category tags ──────────────────────────────────── */
+
+/* ============================================================
+   03. Category tags
+   ============================================================ */
+
 .pub-tags {
   display: flex;
   flex-wrap: wrap;
@@ -108,40 +106,673 @@ hr.pub-divider {
   text-transform: capitalize;
 }
 
-/* Colour variants for common tags – add more as needed */
-.pub-tag--nature-series  { background-color: #e7f5e7; border-color: #74c69d; color: #1b5e20; }
-.pub-tag--energy-policy  { background-color: #fff3e0; border-color: #ffb74d; color: #7c4700; }
-.pub-tag--climate        { background-color: #e3f2fd; border-color: #64b5f6; color: #0d47a1; }
-.pub-tag--health         { background-color: #fce4ec; border-color: #f48fb1; color: #880e4f; }
-.pub-tag--justice        { background-color: #ede7f6; border-color: #b39ddb; color: #4527a0; }
-.pub-tag--review         { background-color: #e8f4f8; border-color: #81c9e0; color: #01579b; }
+/* Existing category colour variants */
 
-/* ── Category sidebar / filter (Quarto-generated list) ────────
-   Quarto appends a <ul class="quarto-listing-category-list">
-   outside the listing div. These rules keep it tidy.          */
-.quarto-listing-category {
-  padding-top: 0.25rem;
+.pub-tag--nature-series {
+  background-color: #e7f5e7;
+  border-color: #74c69d;
+  color: #1b5e20;
 }
+
+.pub-tag--energy-policy {
+  background-color: #fff3e0;
+  border-color: #ffb74d;
+  color: #7c4700;
+}
+
+.pub-tag--climate {
+  background-color: #e3f2fd;
+  border-color: #64a5f6;
+  color: #0d47a1;
+}
+
+.pub-tag--health {
+  background-color: #fce4ec;
+  border-color: #f48fb1;
+  color: #880e4f;
+}
+
+.pub-tag--justice {
+  background-color: #ede7f6;
+  border-color: #b39ddb;
+  color: #4527a0;
+}
+
+.pub-tag--review {
+  background-color: #e8f4f8;
+  border-color: #81c9e0;
+  color: #01579b;
+}
+
+
+/* ============================================================
+   04. Academic archive design variables
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) {
+  --archive-ink: #202428;
+  --archive-blue: #233E59;
+  --archive-blue-dark: #162C40;
+  --archive-muted: #5D6870;
+  --archive-secondary: #454C52;
+  --archive-divider: #DCE0E2;
+
+  --archive-year-width: 6rem;
+  --archive-column-gap: 1.25rem;
+
+  --archive-content-offset:
+    calc(var(--archive-year-width) + var(--archive-column-gap));
+}
+
+
+/* ============================================================
+   05. Archive layout and vertical rhythm
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) .pub-listing {
+  margin-top: 1.5rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-item {
+  padding: 1rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--archive-divider);
+}
+
+/* Presentations use a slightly denser layout */
+
+#listing-presentations .pub-item {
+  padding: 0.8rem 0;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-item:first-child {
+  padding-top: 0.5rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-item:last-child {
+  border-bottom: none;
+}
+
+:is(#listing-publications, #listing-presentations) hr.pub-divider {
+  display: none;
+}
+
+
+/* ============================================================
+   06. Chronological citation grid
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) .pub-citation {
+  display: grid;
+  grid-template-columns:
+    var(--archive-year-width) minmax(0, 1fr);
+  column-gap: var(--archive-column-gap);
+  align-items: start;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 0;
+  color: #4B5055;
+}
+
+/* Left column: year or publication status */
+
+:is(#listing-publications, #listing-presentations) .pub-year {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+  color: var(--archive-muted);
+  padding-top: 0.15rem;
+}
+
+/* Right column: academic citation */
+
+:is(#listing-publications, #listing-presentations) .pub-title-line,
+:is(#listing-publications, #listing-presentations) .pub-author-line,
+:is(#listing-publications, #listing-presentations) .pub-journal-line,
+:is(#listing-publications, #listing-presentations) .pub-doi-line {
+  display: block;
+  grid-column: 2;
+  min-width: 0;
+}
+
+
+/* ============================================================
+   07. Academic typography
+   ============================================================ */
+
+/* Publication and presentation titles */
+
+:is(#listing-publications, #listing-presentations) .pub-title-line {
+  font-size: 1.1rem;
+  line-height: 1.45;
+  margin-bottom: 0.35rem;
+}
+
+#listing-presentations .pub-title-line {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-title {
+  font-weight: 600;
+  color: var(--archive-ink);
+}
+
+:is(#listing-publications, #listing-presentations) a.pub-title {
+  color: var(--archive-blue);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+:is(#listing-publications, #listing-presentations) a.pub-title:hover,
+:is(#listing-publications, #listing-presentations) a.pub-title:focus-visible {
+  color: var(--archive-blue-dark);
+  text-decoration: underline;
+}
+
+/* Authors */
+
+:is(#listing-publications, #listing-presentations) .pub-author-line {
+  font-size: 0.92rem;
+  color: var(--archive-muted);
+}
+
+/* Journal or conference */
+
+:is(#listing-publications, #listing-presentations) .pub-journal-line {
+  font-size: 0.92rem;
+  color: var(--archive-secondary);
+}
+
+/* DOI */
+
+:is(#listing-publications, #listing-presentations) .pub-doi-line {
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+  color: var(--archive-muted);
+}
+
+:is(#listing-publications, #listing-presentations) .pub-doi {
+  font-size: inherit;
+  color: var(--archive-muted);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-doi:hover {
+  color: var(--archive-blue);
+}
+
+
+/* ============================================================
+   08. Editorial resource links
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) .pub-links {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+  margin-left: var(--archive-content-offset);
+  gap: 1rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-btn {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.15rem 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--archive-blue);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-btn i {
+  font-size: 0.8rem;
+  margin-right: 0.2rem;
+}
+
+/* Align supplementary information with citation content */
+
+:is(#listing-publications, #listing-presentations) .pub-awards,
+:is(#listing-publications, #listing-presentations) .pub-coverage,
+:is(#listing-publications, #listing-presentations) .pub-presentations,
+:is(#listing-publications, #listing-presentations) .pub-tags {
+  margin-left: var(--archive-content-offset);
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
+
+/* ============================================================
+   09. Research category navigation
+   ============================================================ */
+
+.quarto-listing-category {
+  padding-top: 0;
+}
+
+/* Category heading */
+
+#quarto-margin-sidebar .quarto-listing-category-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #202428;
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #DCE0E2;
+}
+
+/* Category entries */
 
 .quarto-listing-category .category {
   cursor: pointer;
   font-size: 0.82rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  transition: background 0.12s ease;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 0.4rem 0.65rem;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  color: #454C52;
+  background-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.quarto-listing-category .category:hover,
+/* Hover */
+
+.quarto-listing-category .category:hover {
+  background-color: #ECEFED;
+  color: #233E59;
+}
+
+/* Active selection */
+
 .quarto-listing-category .category.active {
-  background-color: #e9ecef;
+  background-color: #E4E8EB;
+  border-left-color: #233E59;
+  color: #233E59;
   font-weight: 600;
 }
 
-/* ── Responsive tweaks ───────────────────────────────────────── */
+/* Keyboard navigation */
+
+.quarto-listing-category .category:focus-visible {
+  outline: 2px solid #233E59;
+  outline-offset: 2px;
+}
+
+/* Category counts */
+
+.quarto-listing-category .quarto-category-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: #737B82;
+  margin-left: 0.15rem;
+}
+
+
+/* ============================================================
+   10. Responsive layout
+   ============================================================ */
+
 @media (max-width: 600px) {
+
+  /* Preserve original shared resource behaviour */
+
   .pub-links {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  /* Compact archive entries */
+
+  :is(#listing-publications, #listing-presentations) .pub-item {
+    padding: 0.9rem 0;
+  }
+
+  /* Stack the chronological grid */
+
+  :is(#listing-publications, #listing-presentations) .pub-citation {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-citation > span {
+    grid-column: 1;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-year {
+    grid-row: 1;
+    padding-top: 0;
+    margin-bottom: 0.35rem;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-title-line {
+    font-size: 1rem;
+  }
+
+  /* Keep resource links horizontal */
+
+  :is(#listing-publications, #listing-presentations) .pub-links {
+    margin-left: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Remove desktop alignment offsets */
+
+  :is(#listing-publications, #listing-presentations) .pub-awards,
+  :is(#listing-publications, #listing-presentations) .pub-coverage,
+  :is(#listing-publications, #listing-presentations) .pub-presentations,
+  :is(#listing-publications, #listing-presentations) .pub-tags {
+    margin-left: 0;
+  }
+
 }
 
+/* ============================================================
+   11. Mobile research category filter
+   ============================================================ */
+
+/* Hidden on desktop */
+
+.mobile-category-filter {
+  display: none;
+}
+
+/* Mobile and smaller tablets */
+
+@media (max-width: 991.98px) {
+
+  .mobile-category-filter {
+    display: block;
+    margin: 1.25rem 0 1.5rem;
+  }
+
+  .mobile-category-filter label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: #5D6870;
+    margin-bottom: 0.5rem;
+  }
+
+  .mobile-category-select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #233E59;
+    background-color: transparent;
+    border: 1px solid #B8C0C5;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  .mobile-category-select:hover {
+    border-color: #233E59;
+  }
+
+  .mobile-category-select:focus-visible {
+    outline: 2px solid #233E59;
+    outline-offset: 3px;
+  }
+
+}
+
+/* ============================================================
+   12. Academic archive identity
+   ============================================================ */
+
+body:has(:is(#listing-publications, #listing-presentations)) {
+  --archive-graphite: #202428;
+  --archive-ink: #233E59;
+  --archive-muted: #626B72;
+  --archive-rule: #DADDDC;
+}
+
+
+/* Page heading */
+
+body:has(:is(#listing-publications, #listing-presentations)) h1.title {
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  color: var(--archive-graphite);
+  margin: 0;
+}
+
+
+/* Editorial kickers */
+
+body:has(:is(#listing-publications, #listing-presentations)) h1.title::before {
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--archive-muted);
+  margin-bottom: 0.75rem;
+}
+
+body:has(#listing-publications) h1.title::before {
+  content: "SCHOLARLY WORK";
+}
+
+body:has(#listing-presentations) h1.title::before {
+  content: "CONFERENCES & TALKS";
+}
+
+
+/* Heading separation */
+
+body:has(:is(#listing-publications, #listing-presentations)) #title-block-header {
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--archive-ink);
+}
+
+
+/* ============================================================
+   13. Citation refinements
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) .pub-year {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--archive-blue);
+}
+
+:is(#listing-publications, #listing-presentations) .pub-title-line {
+  font-size: 1.15rem;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.4rem;
+}
+
+#listing-presentations .pub-title-line {
+  font-size: 1.05rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-author-line {
+  font-size: 0.95rem;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-journal-line {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+:is(#listing-publications, #listing-presentations) .pub-item {
+  padding: 1.4rem 0;
+  border-bottom-color: var(--archive-rule);
+}
+
+#listing-presentations .pub-item {
+  padding: 1.1rem 0;
+}
+
+
+/* ============================================================
+   14. Academic resource buttons
+   ============================================================ */
+
+:is(#listing-publications, #listing-presentations) .pub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: 1px solid var(--archive-blue);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.3rem 0.65rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--archive-blue);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+
+/* Visited state */
+
+:is(#listing-publications, #listing-presentations) .pub-btn:visited {
+  color: var(--archive-blue);
+}
+
+
+/* Hover state */
+
+:is(#listing-publications, #listing-presentations) .pub-btn:hover {
+  background-color: #E5E9EC;
+  border-color: var(--archive-blue);
+  color: var(--archive-blue);
+  text-decoration: none;
+}
+
+
+/* Keyboard focus */
+
+:is(#listing-publications, #listing-presentations) .pub-btn:focus-visible {
+  background-color: #E5E9EC;
+  color: var(--archive-blue);
+  outline: 2px solid var(--archive-blue);
+  outline-offset: 3px;
+}
+
+
+/* Pressed state */
+
+:is(#listing-publications, #listing-presentations) .pub-btn:active {
+  background-color: #D5DDE3;
+  border-color: var(--archive-blue);
+  color: var(--archive-blue);
+}
+
+
+/* Resource link spacing */
+
+:is(#listing-publications, #listing-presentations) .pub-links {
+  margin-top: 0.75rem;
+  gap: 0.5rem;
+}
+
+
+/* ============================================================
+   15. Research category typography
+   ============================================================ */
+
+body:has(:is(#listing-publications, #listing-presentations))
+#quarto-margin-sidebar .quarto-listing-category-title {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--archive-muted);
+  border-bottom-color: var(--archive-rule);
+}
+
+.mobile-category-filter label {
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+}
+
+
+/* ============================================================
+   16. Responsive archive identity
+   ============================================================ */
+
+@media (max-width: 991.98px) {
+
+  body:has(:is(#listing-publications, #listing-presentations)) h1.title {
+    font-size: clamp(2.5rem, 10vw, 4rem);
+  }
+
+  body:has(:is(#listing-publications, #listing-presentations)) #title-block-header {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  :is(#listing-publications, #listing-presentations) .pub-item {
+    padding: 1.15rem 0;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-year {
+    font-size: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-title-line {
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+
+  :is(#listing-publications, #listing-presentations) .pub-btn {
+    min-height: 44px;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .mobile-category-filter {
+    margin: 1rem 0 1.25rem;
+  }
+
+}
+
+@media (max-width: 359.98px) {
+
+  body:has(:is(#listing-publications, #listing-presentations)) h1.title {
+    font-size: clamp(2rem, 10.5vw, 2.5rem);
+  }
+
+}

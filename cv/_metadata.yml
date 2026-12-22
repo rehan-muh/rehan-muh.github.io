@@ -1,0 +1,4 @@
+include-after-body: ../theme/cv-navigation.html
+
+resources:
+  - ../theme/cv-navigation.js

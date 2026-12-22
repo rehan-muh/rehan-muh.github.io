@@ -8,6 +8,10 @@ project:
     - python _tools/build_pages.py
     - python _tools/make_favicon.py
 
+  # Ensure the About page CV link works across hosting paths.
+  post-render:
+    - python _tools/fix_about_links.py
+
   # Only these files are pages. Everything else is either data or a folder that
   # is copied as it is (see resources).
   render:
@@ -69,6 +73,7 @@ website:
     right:
       - icon: github
         href: https://github.com/rehan-muh
+        aria-label: "Muhammad Rehan on GitHub"
         target: _blank
 
   page-footer:
@@ -76,6 +81,7 @@ website:
     right:
       - icon: github
         href: https://github.com/rehan-muh
+        aria-label: "Muhammad Rehan on GitHub"
         target: _blank
 
   search:
@@ -89,7 +95,11 @@ website:
 format:
   html:
     theme: [cosmo, theme/colors.scss]
-    css: styles.css
+    css:
+      - styles.css
+      - theme/about.css
+      - theme/cv.css
+      - theme/teaching.css
     toc: true
     footnotes-hover: true
     code-copy: true

@@ -1,25 +1,21 @@
 /* Site-wide additions to the Quarto theme (cosmo). */
 
-/* Home portrait: sized by the window, not by a fixed share of its column.
-   Quarto writes the portrait's width as an inline style, hence !important.
-   Below 992px the page is one column, with a small portrait above the name.
-   From 992px the portrait sits beside the text and grows with the window,
-   up to a cap. */
-div.quarto-about-trestles .about-entity .about-image {
-  width: clamp(8.5rem, 36vw, 13rem) !important;
-  height: auto;
-}
+/* ---------------------------------------------------------------------------
+   Typography. */
 
-@media (min-width: 992px) {
-  div.quarto-about-trestles .about-entity .about-image {
-    width: clamp(13rem, 21vw, 21rem) !important;
-  }
-}
+/* IBM Plex Sans for body text and headings, IBM Plex Mono for technical
+   notation and code, and Noto Sans as a fallback for extended character
+   coverage. Font families are set in theme/colors.scss. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+
+/* ---------------------------------------------------------------------------
+   Alignment viewers. */
 
 /* Alignment viewers (alignments/, acd_alignments/, indic_alignments/,
    pischel_alignments/). Their own styles are written against these colour
-   names, which the previous theme defined. Here they point at the colours of
-   the current theme, so the viewers follow it. */
+   names, which the previous theme defined. Here they point at the colours
+   of the current theme, so the viewers follow it. */
 :root {
   --global-bg-color: var(--bs-body-bg, #fff);
   --global-card-bg-color: var(--bs-tertiary-bg, #f8f9fa);
@@ -36,29 +32,347 @@ body.viewer-page main.content {
   margin-right: auto;
 }
 
-/* Home page: recent publications and presentations (written by _tools/build_pages.py). */
-.recent-list ul {
-  padding-left: 1.1rem;
+
+/* ---------------------------------------------------------------------------
+   Global navigation: institutional identity and architectural spacing. */
+
+/* A graphite masthead establishes a clear distinction between the
+   navigation and the main reading surface. */
+.navbar {
+  background-color: #202428;
+  border-bottom: 1px solid #363C42;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
 }
-.recent-list li {
+
+/* The site name functions as an academic masthead. */
+.navbar .navbar-brand {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: #F7F7F4;
+}
+
+.navbar .navbar-brand:hover {
+  color: #FFFFFF;
+}
+
+/* Muted navigation links maintain a clear hierarchy, with lighter
+   colours providing sufficient contrast against the graphite surface. */
+.navbar .navbar-nav .nav-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #C5C9CC;
+  transition: color 0.15s ease;
+}
+
+.navbar .navbar-nav .nav-link:hover,
+.navbar .navbar-nav .nav-link:focus-visible {
+  color: #FFFFFF;
+}
+
+.navbar .navbar-nav .nav-link.active {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Preserve a visible keyboard focus indicator on the dark surface. */
+.navbar .nav-link:focus-visible,
+.navbar .navbar-brand:focus-visible {
+  outline: 2px solid #B4C5D4;
+  outline-offset: 3px;
+}
+
+/* Desktop navigation: a fine steel-blue underline identifies
+   the current page without adding unnecessary visual weight. */
+@media (min-width: 992px) {
+  .navbar-brand {
+    margin-right: 2rem;
+  }
+
+  .navbar .navbar-nav {
+    gap: 0.65rem;
+  }
+
+  .navbar .nav-link {
+    position: relative;
+  }
+
+    /* A fine underline provides visual feedback on hover while
+     remaining visible for the current page. */
+  .navbar .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0;
+    height: 2px;
+    background-color: #B4C5D4;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .navbar .nav-link:hover::after,
+  .navbar .nav-link:focus-visible::after,
+  .navbar .nav-link.active::after {
+    opacity: 1;
+  }
+}
+
+/* Mobile and tablet: preserve the native Quarto navigation while
+   providing comfortable spacing for touch interaction. */
+@media (max-width: 991.98px) {
+  .navbar {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .navbar .navbar-brand {
+    font-size: 1.05rem;
+  }
+
+  .navbar .navbar-collapse .nav-link {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .navbar .nav-link.active {
+    text-decoration: underline;
+    text-decoration-color: #B4C5D4;
+    text-underline-offset: 0.3em;
+  }
+}
+   /* ---------------------------------------------------------------------------
+   Academic identity and home profile. */
+
+/* Home portrait: a restrained, print-inspired treatment.
+   Preserve the original colours and rectangular composition,
+   with a fine edge and subtle separation from the page.
+   Quarto sets the image width inline, hence !important.
+   Desktop sizing is defined in the architectural grid below. */
+div.quarto-about-trestles .about-entity .about-image {
+  display: block;
+  width: clamp(9rem, 36vw, 13rem) !important;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 0;
+  border: 1px solid rgba(32, 36, 40, 0.10);
+  box-shadow:
+    0 2px 5px rgba(32, 36, 40, 0.04),
+    0 8px 20px rgba(32, 36, 40, 0.05);
+  filter: saturate(0.92) contrast(1.02);
+}
+
+/* Give the name greater prominence without overwhelming the profile
+   on narrower screens. */
+div.quarto-about-trestles .about-entity .title {
+  font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin-bottom: 0.75rem;
+}
+
+/* Keep the academic affiliation subordinate to the name, while
+   maintaining legibility across different screen widths. */
+div.quarto-about-trestles .about-entity .subtitle {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--bs-secondary-color);
+}
+
+/* Distinguish the phonetic transcription from the academic affiliation
+   through typography and spacing. */
+.profile-ipa {
+  display: inline-block;
+  font-family: "IBM Plex Mono", "Noto Sans", monospace;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.6;
+  color: var(--bs-primary);
   margin-bottom: 0.65rem;
 }
 
+.profile-affiliation {
+  display: inline-block;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--bs-secondary-color);
+}
+
+/* Profile links remain in a compact, centred arrangement at all
+   screen widths, wrapping naturally when space is limited. */
+div.quarto-about-trestles .about-entity .about-links {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+}
+
+/* Treat profile links as text rather than buttons, reducing visual
+   weight while retaining comfortable touch targets. */
+div.quarto-about-trestles .about-entity .about-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  padding: 0.5rem 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--bs-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+div.quarto-about-trestles .about-entity .about-link:hover,
+div.quarto-about-trestles .about-entity .about-link:focus-visible {
+  background: transparent;
+  color: var(--bs-link-hover-color);
+  text-decoration: underline;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Home page: editorial hierarchy. */
+
+/* Section headings establish a consistent rhythm throughout the home
+   page. A fine rule separates each heading from the content below. */
+div.quarto-about-trestles .about-contents h2 {
+  font-size: clamp(1.3rem, 1.6vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  margin-top: 2.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+/* Allow the introductory text to breathe without increasing the
+   overall width of the reading column. */
+div.quarto-about-trestles .about-contents p {
+  line-height: 1.75;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Home page: research index. */
+
+/* Research interests are grouped into numbered thematic areas.
+   A narrow numerical column establishes a consistent editorial grid
+   while the descriptions remain flexible across screen widths. */
+.research-index {
+  margin: 1.25rem 0 2rem;
+}
+
+.research-area {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.research-area:first-child {
+  padding-top: 0;
+}
+
+.research-area:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Monospaced numbering provides a subtle technical reference
+   without competing with the research descriptions. */
+.research-number {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--bs-primary);
+  padding-top: 0.15rem;
+}
+
+.research-number p {
+  margin: 0;
+}
+
+/* Research area titles remain subordinate to the main section
+   heading, with compact descriptions underneath. */
+div.quarto-about-trestles .research-description h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+}
+
+div.quarto-about-trestles .research-description p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--bs-secondary-color);
+  margin: 0;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Home page: recent publications and presentations. */
+
+/* Recent research is presented as a bibliography rather than a
+   conventional bulleted list. Fine rules distinguish individual entries.
+   The content is generated by _tools/build_pages.py. */
+.recent-list ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1.5rem;
+}
+
+.recent-list li {
+  margin-bottom: 0;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+  line-height: 1.65;
+}
+
+.recent-list li:first-child {
+  padding-top: 0;
+}
+
+.recent-list li:last-child {
+  border-bottom: 0;
+}
+
+/* Maintain a clear distinction between research titles and their
+   accompanying bibliographic information. */
+.recent-list li > strong,
 .recent-list li > strong a {
   font-weight: 600;
 }
 
+
 /* ---------------------------------------------------------------------------
-   One colour, one button style. The colour is set in theme/colors.scss and
-   reaches these rules as --bs-primary. */
+   Research resources and buttons. */
 
-/* Thin rule under the white navbar. */
-.navbar {
-  border-bottom: 1px solid #e3e6ea;
-}
+/* One colour, one button style. The colour is set in theme/colors.scss
+   and reaches these rules as --bs-primary.
 
-/* Buttons for PDFs and other resources (publications, presentations, home, CV).
-   The icon tells the kinds apart, the colour is the same for all. */
+   Buttons for PDFs and other resources appear on the publications,
+   presentations, home and CV pages. The icon distinguishes the resource
+   type, while the colour remains consistent. */
 .pub-btn {
   display: inline-flex;
   align-items: center;
@@ -69,38 +383,181 @@ body.viewer-page main.content {
   line-height: 1.45;
   border-radius: 4px;
   text-decoration: none;
-  color: var(--bs-primary) !important;
+  color: var(--bs-primary);
   background-color: rgba(var(--bs-primary-rgb), 0.07);
   border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
+
 .pub-btn:hover,
 .pub-btn:focus {
-  color: #fff !important;
+  color: #fff;
   background-color: var(--bs-primary);
   border-color: var(--bs-primary);
   text-decoration: none;
 }
+
+/* Keep resource buttons aligned with bibliographic text. */
 .recent-list .pub-btn {
   margin-left: 0.25rem;
   vertical-align: 0.05em;
 }
 
-/* Profile links under the home portrait, in the same style. */
-div.quarto-about-trestles .about-entity .about-link {
-  color: var(--bs-primary);
-  background-color: rgba(var(--bs-primary-rgb), 0.07);
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-}
-div.quarto-about-trestles .about-entity .about-link:hover {
-  color: #fff;
-  background-color: var(--bs-primary);
-  border-color: var(--bs-primary);
-}
 
-/* Category filter on the Publications and Presentations pages. */
+/* ---------------------------------------------------------------------------
+   Publications and presentations: category filters. */
+
 .quarto-listing-category .category:hover,
 .quarto-listing-category .category.active {
   background-color: rgba(var(--bs-primary-rgb), 0.1);
   color: var(--bs-primary);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Responsive adjustments. */
+
+/* Keep section spacing and reading rhythm comfortable on smaller
+   screens, where the profile and content form a single column. */
+@media (max-width: 767.98px) {
+  div.quarto-about-trestles .about-contents h2 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  div.quarto-about-trestles .about-contents p {
+    line-height: 1.65;
+  }
+
+  .recent-list li {
+    padding: 0.75rem 0;
+  }
+
+  /* Preserve the numerical grid while leaving room for research text. */
+  .research-area {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 1rem 0;
+  }
+
+  .research-number {
+    font-size: 0.75rem;
+  }
+
+  div.quarto-about-trestles .research-description h3 {
+    font-size: 1.05rem;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------
+   Accessibility. */
+
+/* Preserve a visible focus indicator for keyboard navigation. */
+div.quarto-about-trestles .about-entity .about-link:focus-visible,
+.pub-btn:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 3px;
+}
+
+/* Respect the visitor's preference for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .pub-btn {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Academic profile: architectural grid and institutional identity. */
+
+/* The institutional label introduces a restrained typographic
+   hierarchy beneath the phonetic transcription. */
+.profile-institution {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.075em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--bs-primary);
+  margin-top: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+
+.profile-affiliation {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 28ch;
+}
+
+/* Desktop: establish a left-aligned profile and a more generous
+   reading column, following an asymmetric editorial grid. */
+@media (min-width: 992px) {
+  div.quarto-about-trestles {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    align-items: start;
+  }
+
+  div.quarto-about-trestles .about-entity {
+    flex: 0 0 32%;
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+    padding-right: 2.5rem;
+  }
+
+  div.quarto-about-trestles .about-contents {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 2.5rem;
+  }
+
+  div.quarto-about-trestles .about-entity .about-image {
+    width: clamp(12rem, 18vw, 18rem) !important;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  div.quarto-about-trestles .about-entity .title {
+    font-size: clamp(2rem, 2.8vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    text-align: left;
+  }
+
+  div.quarto-about-trestles .about-entity .subtitle {
+    text-align: left;
+    margin-bottom: 1.25rem;
+  }
+
+  div.quarto-about-trestles .about-entity .about-links {
+    justify-content: flex-start;
+    gap: 0.25rem 0.85rem;
+  }
+}
+
+/* Mobile and tablet: retain the centred profile while preserving
+   the same institutional and typographic hierarchy. */
+@media (max-width: 991.98px) {
+  div.quarto-about-trestles .about-entity .about-image {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .profile-institution {
+    text-align: center;
+    font-size: 0.7rem;
+  }
+
+  .profile-affiliation {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
 }

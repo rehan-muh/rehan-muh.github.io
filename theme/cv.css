@@ -1,0 +1,543 @@
+/* ==========================================================================
+   Curriculum Vitae | Muhammad Rehan
+   Swiss editorial typography and academic hierarchy
+   Scoped to the generated CV; no markup or data changes required.
+   ========================================================================== */
+
+/* 01. CV scope and design tokens */
+
+body:has(main #general-information):has(main #education) {
+  --cv-ink: #233E59;
+  --cv-graphite: #202428;
+  --cv-muted: #5D6870;
+  --cv-rule: #DADDDC;
+}
+
+
+/* 02. Masthead and PDF resource */
+
+body:has(main #general-information):has(main #education)
+h1.title {
+  line-height: 1;
+  color: var(--cv-graphite);
+  margin-top: 0.5rem;
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  letter-spacing: -0.075em;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+body:has(main #general-information):has(main #education)
+a.pub-btn[href$="/cv.pdf"] {
+  min-height: 44px;
+  font-family: "IBM Plex Mono", "Noto Sans", monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  border: 1px solid var(--cv-ink);
+  border-radius: 0;
+  background: var(--cv-ink);
+  color: #FFFFFF !important;
+  padding: 0.7rem 1.15rem;
+}
+
+body:has(main #general-information):has(main #education)
+a.pub-btn[href$="/cv.pdf"]:hover {
+  color: #fff !important;
+  background: #162C40;
+}
+
+body:has(main #general-information):has(main #education)
+main.content {
+  position: relative;
+  counter-reset: cv-section;
+}
+
+body:has(main #general-information):has(main #education)
+#quarto-title-block {
+  margin-bottom: 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--cv-graphite);
+}
+
+body:has(main #general-information):has(main #education)
+h1.title::before {
+  content: "CURRICULUM VITAE";
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--cv-muted);
+  margin-bottom: 0.75rem;
+}
+
+
+/* 03. Section hierarchy and numbering */
+
+body:has(main #general-information):has(main #education)
+main section.level2 {
+  counter-increment: cv-section;
+  margin-top: 2.25rem;
+}
+
+body:has(main #general-information):has(main #education)
+main section.level2 > h2 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+  padding: 0 0 0.8rem;
+  color: var(--cv-ink);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  letter-spacing: -0.045em;
+  border-bottom: 1px solid var(--cv-ink);
+}
+
+body:has(main #general-information):has(main #education)
+main section.level2 > h2::before {
+  content: counter(cv-section, decimal-leading-zero);
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--cv-muted);
+  margin-right: 1rem;
+  vertical-align: 0.2em;
+}
+
+
+/* 04. Academic tables */
+
+body:has(main #general-information):has(main #education)
+main .table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--cv-graphite);
+  border-top: 0;
+  border-bottom: 0;
+}
+
+body:has(main #general-information):has(main #education)
+main .table tbody td {
+  padding: 0.75rem 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cv-rule);
+  background-color: transparent;
+}
+
+body:has(main #general-information):has(main #education)
+main .table tbody td:first-child {
+  font-family: "IBM Plex Mono", "Noto Sans", monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding-right: 1.25rem;
+  color: var(--cv-ink);
+  padding-top: 0.9rem;
+}
+
+body:has(main #general-information):has(main #education)
+main .table tbody td:nth-child(2) {
+  color: var(--cv-muted);
+  overflow-wrap: anywhere;
+}
+
+body:has(main #general-information):has(main #education)
+main .table td strong {
+  font-weight: 600;
+  color: var(--cv-graphite);
+}
+
+body:has(main #general-information):has(main #education)
+main .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body:has(main #general-information):has(main #education)
+main .table thead th {
+  border: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+
+/* 05. General information */
+
+body:has(main #general-information):has(main #education)
+#general-information {
+  margin-top: 2rem;
+}
+
+body:has(main #general-information):has(main #education)
+#general-information .table td:first-child {
+  font-family: "IBM Plex Sans", "Noto Sans", sans-serif;
+  font-size: 0.85rem;
+  padding-top: 0.75rem;
+}
+
+body:has(main #general-information):has(main #education)
+#general-information .table td:nth-child(2) {
+  color: var(--cv-graphite);
+}
+
+body:has(main #general-information):has(main #education)
+#general-information .table td:first-child strong {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cv-muted);
+}
+
+
+/* 06. Research interests */
+
+body:has(main #general-information):has(main #education)
+#research-interests ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+body:has(main #general-information):has(main #education)
+#research-interests li {
+  font-weight: 400;
+  color: var(--cv-ink);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
+  letter-spacing: -0.015em;
+}
+
+
+/* 07. Desktop navigation */
+
+body:has(main #general-information):has(main #education)
+#TOC #toc-title {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  color: var(--cv-ink);
+  border-top: 2px solid var(--cv-ink);
+  padding-top: 0.85rem;
+  font-size: 0.75rem;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC a {
+  font-size: 0.8rem;
+  color: var(--cv-muted);
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  line-height: 1.4;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC a.active {
+  font-weight: 600;
+  border-left: 2px solid var(--cv-ink);
+  color: var(--cv-ink);
+}
+
+body:has(main #general-information):has(main #education)
+#TOC a:hover {
+  color: var(--cv-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC > ul {
+  counter-reset: cv-toc;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC > ul > li {
+  counter-increment: cv-toc;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC > ul > li > a {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  column-gap: 0.35rem;
+  line-height: 1.4;
+}
+
+body:has(main #general-information):has(main #education)
+#TOC > ul > li > a::before {
+  content: counter(cv-toc, decimal-leading-zero);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--cv-muted);
+}
+
+body:has(main #general-information):has(main #education)
+#TOC > ul > li > a.active::before {
+  color: var(--cv-ink);
+  font-weight: 500;
+}
+
+body:has(main #general-information):has(main #education)
+#quarto-margin-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #C5CBCF transparent;
+}
+
+
+/* 08. Mobile section index */
+
+.cv-mobile-index {
+  display: none;
+}
+
+/* 09. Responsive layouts */
+
+@media (min-width: 768px) {
+
+  body:has(main #general-information):has(main #education)
+  main.content > p:has(> a.pub-btn[href$="/cv.pdf"]) {
+    position: absolute;
+    top: 4rem;
+    right: 0;
+    margin: 0;
+  }
+
+  body:has(main #general-information):has(main #education)
+  #quarto-title-block {
+    padding-right: 11rem;
+  }
+
+}
+
+@media (min-width: 1200px) {
+
+  body:has(main #general-information):has(main #education)
+  #TOC {
+    margin-left: 1rem;
+  }
+
+}
+
+@media (min-width: 1400px) {
+
+  body:has(main #general-information):has(main #education)
+  #quarto-margin-sidebar {
+    width: calc(100% + 4rem);
+    max-width: none;
+    min-width: 0;
+  }
+
+}
+
+@media (max-width: 991.98px) {
+
+  .cv-mobile-index {
+    display: block;
+    margin: 1.5rem 0 0;
+    border: 1px solid var(--cv-ink, #233E59);
+    border-radius: 0;
+  }
+
+  .cv-mobile-index summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--cv-ink, #233E59);
+  }
+
+  .cv-mobile-index summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cv-index-label {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .cv-index-count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    color: var(--cv-muted, #737B82);
+  }
+
+  .cv-mobile-index summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    margin-bottom: 0.2rem;
+  }
+
+  .cv-mobile-index[open] summary::after {
+    transform: rotate(225deg);
+    margin-bottom: -0.2rem;
+  }
+
+  .cv-mobile-index nav {
+    border-top: 1px solid var(--cv-rule, #DADDDC);
+    padding: 0.5rem 1rem;
+  }
+
+  .cv-mobile-index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-mobile-index li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-mobile-index a {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.65rem 0;
+    color: var(--cv-ink, #233E59);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .cv-index-number {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    color: var(--cv-muted, #737B82);
+  }
+
+  .cv-mobile-index a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cv-mobile-index summary:focus-visible,
+  .cv-mobile-index a:focus-visible {
+    outline: 2px solid var(--cv-ink, #233E59);
+    outline-offset: 3px;
+  }
+
+}
+
+@media (max-width: 767.98px) {
+
+  body:has(main #general-information):has(main #education)
+  h1.title {
+    font-size: 3.5rem;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main section.level2 {
+    margin-top: 2rem;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table tbody td:first-child {
+    padding: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: normal;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main.content > p:has(> a.pub-btn[href$="/cv.pdf"]) {
+    position: static;
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main section.level2 > h2::before {
+    font-size: 0.7rem;
+    margin-right: 0.65rem;
+  }
+
+  body:has(main #general-information):has(main #education)
+  #general-information .table td:first-child strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    overflow-wrap: normal;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table,
+  body:has(main #general-information):has(main #education)
+  main .table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table colgroup {
+    display: none;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--cv-rule);
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table tbody td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table tbody td:nth-child(2) {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  body:has(main #general-information):has(main #education)
+  #general-information .table td:first-child {
+    padding: 0;
+  }
+
+  body:has(main #general-information):has(main #education)
+  main .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  body:has(main #general-information):has(main #education)
+  #research-interests li {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+}
