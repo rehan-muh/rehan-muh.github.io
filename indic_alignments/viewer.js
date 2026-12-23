@@ -7,6 +7,11 @@
 //
 // A row holds two strings, cell for cell: "k a r [a t i] · ·" over "k a r [- - -] [n aː]".
 // · under a reflex segment: the reflex added it. -: lost. Square brackets: morphology.
+// A number after a bracket says which morpheme it is: "k a r [a t i]1 · ·" over
+// "k a r [- - -]1 [n aː]2". Within a cognate set the same number is the same morpheme. A
+// bracket with no number is morphology that nobody has numbered yet. A column is in brackets in
+// both strings or in neither, but the numbers can differ: "[n u]1" over "[t i]2" is an ending
+// of the reflex that stands under another ending of the ancestor.
 // = and => in the reflex: merged into the segment to the left or right. ~x and ^: x moved.
 // =x and =>x in an added column: x and the segment to its left or right continue one ancestor
 // segment that became two (r̩ > r i).
@@ -16,35 +21,55 @@
 (function () {
   const GAP = "-", ADDED = "·", CHECK = "|#checked:", PROBLEM = "|#problem";
 
+  // a cell's morph: false, or the number of its morpheme, or true for morphology with no number
   function parseCells(text) {
     const out = [];
-    let inside = false;
+    let from = -1;                       // the first cell of the bracket that is open, if any
     String(text).split(" ").forEach((token) => {
       if (!token) return;
-      const opens = token[0] === "[", shuts = token[token.length - 1] === "]";
-      let bare = token.replace(/^\[/, "").replace(/\]$/, "");
+      const shut = /\]([0-9]*)$/.exec(token);
+      if (token[0] === "[" && from < 0) from = out.length;
+      let bare = token.replace(/^\[/, "").replace(/\][0-9]*$/, "");
       const seam = bare.length > 1 && bare[0] === "+";
       if (seam) bare = bare.slice(1);
-      out.push({ seg: bare, morph: inside || opens, seam });
-      inside = (inside || opens) && !shuts;
+      out.push({ seg: bare, morph: from >= 0, seam });
+      if (!shut) return;
+      // the number stands at the end of the bracket and holds for all of it
+      if (from >= 0 && +shut[1]) for (let k = from; k < out.length; k++) out[k].morph = +shut[1];
+      from = -1;
     });
     return out;
   }
+  const numberOf = (morph) => (typeof morph === "number" ? String(morph) : "");
+  // neighbors share a bracket only if they are the same morpheme
   function renderCells(cells) {
     return cells.map((c, n) => {
-      const opens = c.morph && (n === 0 || !cells[n - 1].morph);
-      const shuts = c.morph && (n === cells.length - 1 || !cells[n + 1].morph);
-      return `${opens ? "[" : ""}${c.seam ? "+" : ""}${c.seg}${shuts ? "]" : ""}`;
+      const opens = c.morph && (n === 0 || cells[n - 1].morph !== c.morph);
+      const shuts = c.morph && (n === cells.length - 1 || cells[n + 1].morph !== c.morph);
+      return `${opens ? "[" : ""}${c.seam ? "+" : ""}${c.seg}${shuts ? "]" + numberOf(c.morph) : ""}`;
     }).join(" ");
   }
-  // [{top, bottom, morph}] for a pair, from its two strings
+  // [{top, bottom, morph}] for a pair, from its two strings. `morph` is the column's mark and the
+  // ancestor's morpheme; `own` is there only if the reflex segment is of another morpheme
   function parsePair(anc, ref) {
     const top = parseCells(anc), bottom = parseCells(ref);
-    return top.map((c, i) => ({ top: c.seg, bottom: bottom[i] ? bottom[i].seg : GAP, morph: c.morph, seam: c.seam }));
+    return top.map((c, i) => {
+      const cell = { top: c.seg, bottom: bottom[i] ? bottom[i].seg : GAP, morph: c.morph, seam: c.seam };
+      const own = c.morph && bottom[i] ? bottom[i].morph : false;
+      if (own && own !== c.morph && cell.bottom !== GAP) cell.own = own;
+      return cell;
+    });
   }
+  // the morpheme of the reflex segment: its own, or else the ancestor's
+  const reflexMorph = (c) => (c.morph && c.own && c.bottom !== GAP ? c.own : c.morph);
+  function setOwn(cell, morph) {
+    if (cell.morph && numberOf(morph) && morph !== cell.morph) cell.own = morph;
+    else delete cell.own;
+  }
+  const sameMorph = (a, b) => a.morph === b.morph && reflexMorph(a) === reflexMorph(b);
   function renderPair(cells) {
     return [renderCells(cells.map((c) => ({ seg: c.top, morph: c.morph, seam: c.seam }))),
-            renderCells(cells.map((c) => ({ seg: c.bottom, morph: c.morph })))];
+            renderCells(cells.map((c) => ({ seg: c.bottom, morph: reflexMorph(c) })))];
   }
   // ------------------------------------------------------------- geminates
   // A geminate is one long segment, kː or kʰː: the rows are published so, and an edit saved
@@ -103,8 +128,11 @@
       const i = ranks[r], j = ranks[r + 1], A = cols[i].a, B = cols[j].a;
       const g = seamed(B) ? null : geminate(A, B);
       if (!g || cols[i].am !== cols[j].am) continue;
-      const morph = cols[i].am, top0 = (seamed(A) ? "+" : "") + g;
-      const cell = (a, x) => ({ a, am: morph, x, xm: morph });
+      // what stands under the two halves is one morpheme, or they stay two columns
+      const under = new Set(cols.slice(i, j + 1).map((c) => numberOf(c.xm)));
+      if (under.size > 1) continue;
+      const morph = cols[i].am, top0 = (seamed(A) ? "+" : "") + g, low = numberOf(cols[i].xm) ? cols[i].xm : morph;
+      const cell = (a, x) => ({ a, am: morph, x, xm: low });
       const segs = cols.slice(i, j + 1).map((c) => c.x).filter((s) => s !== "-");
       if (segs.some(isMark)) continue;
       let fresh;
@@ -149,6 +177,8 @@
     return twice && isConsonant(twice[1]) && !twice[1].includes(LONG) && !/[[\]+·-]/.test(twice[1])
       ? twice[1] + twice[2] + LONG : t;
   };
+  // the number a reflex segment has of its own under an ancestor segment, or false
+  const ownNumber = (cell) => (numberOf(cell.own) && reflexMorph(cell) === cell.own ? cell.own : false);
   // indices of the cells that hold an ancestor segment
   const rankList = (cells) => cells.reduce((a, c, i) => (c.top !== ADDED ? a.concat(i) : a), []);
   // The added columns of a place (the cells before ancestor segment p, or after the word) are
@@ -194,7 +224,7 @@
     const now = rankList(cells), i = now[k], cell = cells[i];
     if (cell.seam && k + 1 < now.length) cells[now[k + 1]].seam = true;
     if (keep === undefined ? cell.bottom === GAP : !keep) cells.splice(i, 1);
-    else cells[i] = { top: ADDED, bottom: cell.bottom, morph: false, seam: false };
+    else cells[i] = { top: ADDED, bottom: cell.bottom, morph: ownNumber(cell), seam: false };
     tidy(cells);
     return "";
   }
@@ -263,12 +293,34 @@
     tidy(cells);
     return "";
   }
-  // the ancestor's k-th segment marked as morphology, or not, in one row
-  function markAncestor(cells, k, on) {
+  // the ancestor's k-th segment marked as morphology in one row (`morph`: the number of the
+  // morpheme), or not (false). The reflex segment under it goes with it, unless it has a number
+  // of its own: that stays, and holds the column in brackets
+  function markAncestor(cells, k, morph) {
     const ranks = rankList(cells);
     if (k < 0 || k >= ranks.length) return "That segment is not in this row.";
-    cells[ranks[k]].morph = on;
+    const cell = cells[ranks[k]], own = ownNumber(cell);
+    cell.morph = morph || !!own;
+    setOwn(cell, own);
     return "";
+  }
+  // the morpheme of the segment in cell i of one row: the reflex's, or, where the reflex has
+  // lost the segment, the ancestor's in this row. Given the number it has already, it goes back
+  // to the ancestor's number, or, if the ancestor has no other number, the mark is taken away
+  function markCell(cells, i, number) {
+    const cell = cells[i];
+    if (cell.top === ADDED || cell.bottom === GAP) {
+      cell.morph = cell.morph === number ? false : number;
+      delete cell.own;
+    } else if (!cell.morph || reflexMorph(cell) !== number) {
+      cell.morph = cell.morph || true;
+      setOwn(cell, number);
+    } else if (cell.own && numberOf(cell.morph)) {
+      delete cell.own;
+    } else {
+      cell.morph = false;
+      delete cell.own;
+    }
   }
   // the compound seam (the heavy line) before the ancestor's k-th segment put in or taken out
   function setSeam(cells, k, on) {
@@ -296,8 +348,8 @@
   function moveReflex(cells, i, target) {
     const src = cells[i];
     if (!src || src.bottom === GAP) return "There is no segment there to move.";
-    const seg = src.bottom, morph = src.top === ADDED ? src.morph : false;
-    const take = () => { src.bottom = GAP; if (src.top === ADDED) src.morph = false; };
+    const seg = src.bottom, morph = src.top === ADDED ? src.morph : ownNumber(src);
+    const take = () => { src.bottom = GAP; if (src.top === ADDED) src.morph = false; delete src.own; };
     if (target.kind === "rank") {
       const ranks = rankList(cells);
       if (target.p < 0 || target.p >= ranks.length) return "That place is not in this row.";
@@ -306,6 +358,7 @@
       if (dest.bottom !== GAP) return `${dest.top} has ${dest.bottom} under it already. Drop the segment on an empty cell, or add a column with +.`;
       take();
       dest.bottom = seg;
+      setOwn(dest, morph);
       tidy(cells);
       return "";
     }
@@ -391,9 +444,11 @@
     if (src.seam && k + 1 < now.length) cells[now[k + 1]].seam = true;
     const at = cells.indexOf(src);
     if (keep === undefined ? src.bottom === GAP : !keep) cells.splice(at, 1);
-    else cells[at] = { top: ADDED, bottom: src.bottom, morph: false, seam: false };
+    else cells[at] = { top: ADDED, bottom: src.bottom, morph: ownNumber(src), seam: false };
     if (over) {
+      const suffix = over.morph;
       Object.assign(over, { top: src.top, morph: src.morph, seam: false });
+      setOwn(over, suffix);
     } else {
       // into the place just before itself: the new cell goes where it was, before what stood under it
       const where = before === src ? at : before ? cells.indexOf(before) : cells.length;
@@ -406,7 +461,7 @@
   if (typeof document === "undefined") {
     module.exports = { parseCells, renderCells, parsePair, renderPair, clean, longPair, rankList, deleteAncestor, markAncestor,
                        insertAncestor, layoutOf, insertReflex, ancestorIntoColumn, deleteColumn,
-                       renameAncestor, moveReflex, moveAncestor, pad, tidy, isFiller, setSeam, stepReflex };
+                       renameAncestor, moveReflex, moveAncestor, pad, tidy, isFiller, setSeam, stepReflex, markCell, reflexMorph };
     return;
   }
 
@@ -432,6 +487,8 @@
     return text ? ` <span class="${cls} att" title="${esc(ATT.notes[e[2]] || "")}">${esc(text)}</span>` : "";
   };
   let editing = false, brush = false, gapping = false, changes = {}, links = {};
+  // morphology mode marks with this number; the palette offers at least nine
+  let morpheme = 1, offered = 9;
   let identity = { editor: "", pass: "" }, queue = [], sending = false;
   const pairs = new Map();
 
@@ -701,26 +758,26 @@
   // the morphology label of a pair after its marks changed
   function relabel(pair) {
     const was = parsePair(pair.base[0], pair.base[1]);
-    const unchanged = was.length === pair.cells.length && pair.cells.every((c, k) => was[k].morph === c.morph && was[k].top === c.top);
+    const unchanged = was.length === pair.cells.length && pair.cells.every((c, k) => sameMorph(was[k], c) && was[k].top === c.top);
     pair.morph = unchanged ? pair.base[2] : pair.cells.some((c) => c.morph) ? `${pair.base[2] ? pair.base[2] + "; " : ""}edited by hand` : "";
   }
   function toggleMorph(pair, i) {
-    pair.cells[i].morph = !pair.cells[i].morph;
+    markCell(pair.cells, i, morpheme);
     relabel(pair);
   }
   // the rows of a set whose ancestor has segment `seg` at rank k
   function ancestorRows(set, k, seg) {
     return set.rows.filter((p) => p.ranks.length > k && p.cells[p.ranks[k]].top === seg);
   }
-  // morphology mode, a click on an ancestor letter: marked in every row of the set, or, if
-  // every row has it marked already, unmarked in every row
+  // morphology mode, a click on an ancestor letter: marked with the number picked in every row
+  // of the set, or, if every row has it so already, unmarked in every row
   function markAncestorInSet(set, k, seg) {
     const rows = ancestorRows(set, k, seg);
     if (!rows.length) return;
-    const on = !rows.every((p) => p.cells[p.ranks[k]].morph);
+    const on = !rows.every((p) => p.cells[p.ranks[k]].morph === morpheme);
     snapshot(rows);
-    rows.forEach((p) => { markAncestor(p.cells, k, on); relabel(p); save(p); });
-    say(`${seg} ${on ? "marked" : "unmarked"} as morphology in ${rows.length} ${rows.length === 1 ? "row" : "rows"}`);
+    rows.forEach((p) => { markAncestor(p.cells, k, on ? morpheme : false); relabel(p); save(p); });
+    say(`${seg} ${on ? `marked as morpheme ${morpheme}` : "unmarked as morphology"} in ${rows.length} ${rows.length === 1 ? "row" : "rows"}`);
     redrawSet(set);
   }
   // gap mode, the + beside an ancestor letter: a segment added to the set's ancestor, in every
@@ -859,6 +916,8 @@
            `<button class="gsel" type="button" data-i="${i}" title="Pick ${seg}: the arrow keys move it">${seg}</button>` +
            `<button class="gp" type="button" data-i="${i}" data-side="right" aria-label="Move ${seg} one column right" title="One column right">→</button>`;
   }
+  // the number of a marked segment's morpheme, below the line after it
+  const morphNumber = (morph) => (numberOf(morph) ? `<sub class="ia-mn">${numberOf(morph)}</sub>` : "");
   const isPicked = (pair, i) => editing && gapping && picked && picked.key === pair.key && picked.i === i;
   // the cell a merged one (= or =>) went into: the nearest cell on that side that holds a segment
   function mergeHost(cells, i) {
@@ -906,22 +965,22 @@
     const cell = pair.cells[i];
     const lost = cell.bottom === GAP;
     const was = pair.baseRanks[pair.ranks.indexOf(i)];
-    const fixed = !was || was.bottom !== cell.bottom || was.morph !== cell.morph;
+    const fixed = !was || was.bottom !== cell.bottom || !sameMorph(was, cell);
     const mark = markView(pair.cells, i);
     const cls = ["seg", mark ? mark.cls : lost ? "lost" : cell.bottom !== cell.top ? "c" : "", hostsMerge(pair.cells, i) ? "mgh" : "",
                  cell.morph ? "m" : "", cell.seam ? "seam" : "", fixed ? "fix" : "",
                  isPicked(pair, i) ? "picked" : ""].join(" ");
-    const tips = [mark ? mark.tip : "", fixed && was ? `first alignment: ${was.bottom}${was.morph ? " (morphology)" : ""}` : ""].filter(Boolean);
+    const tips = [mark ? mark.tip : "", fixed && was ? `first alignment: ${was.bottom}${was.morph ? ` (${["morphology", numberOf(reflexMorph(was))].filter(Boolean).join(" ")})` : ""}` : ""].filter(Boolean);
     const tip = tips.length ? ` title="${esc(tips.join("; "))}"` : "";
     let body = esc(mark ? mark.text : lost ? GAP : cell.bottom);
     if (editing && !brush) body = `<input class="cell" data-i="${i}" value="${esc(lost ? "" : cell.bottom)}" aria-label="Reflex of ${esc(cell.top)}">`;
-    if (editing && brush) body = `<button class="mk" type="button" data-i="${i}" aria-pressed="${cell.morph}">${esc(lost ? GAP : cell.bottom)}</button>`;
+    if (editing && brush) body = `<button class="mk" type="button" data-i="${i}" aria-pressed="${!!cell.morph}">${esc(lost ? GAP : cell.bottom)}</button>`;
     if (editing && gapping && !lost) {
       body = stepper(pair, i);
     } else if (editing && gapping) {
       body = esc(GAP);
     }
-    return `<td class="${cls}" data-i="${i}"${tip}>${body}</td>`;
+    return `<td class="${cls}" data-i="${i}"${tip}>${body}${morphNumber(reflexMorph(cell))}</td>`;
   }
   // cells of a pair by slot: added[p] are the segments the reflex has where the ancestor has
   // a gap, before ancestor segment p (the last entry is the end of the word), and rank[p] is
@@ -942,14 +1001,14 @@
       }
       return `<td class="seg ${kind} none" ${at}>${GAP}</td>`;
     }
-    const seg = esc(pair.cells[i].bottom);
-    if (editing && gapping) return `<td class="seg ${kind}${isPicked(pair, i) ? " picked" : ""}" ${at}>${stepper(pair, i)}</td>`;
-    if (editing && brush) return `<td class="seg ${kind}" ${at}><button class="mk" type="button" data-i="${i}" aria-pressed="${pair.cells[i].morph}">${seg}</button></td>`;
+    const seg = esc(pair.cells[i].bottom), number = morphNumber(pair.cells[i].morph);
+    if (editing && gapping) return `<td class="seg ${kind}${isPicked(pair, i) ? " picked" : ""}" ${at}>${stepper(pair, i)}${number}</td>`;
+    if (editing && brush) return `<td class="seg ${kind}" ${at}><button class="mk" type="button" data-i="${i}" aria-pressed="${!!pair.cells[i].morph}">${seg}</button>${number}</td>`;
     // a suffix or an unplaced segment can be changed too; emptied, it is taken out
-    if (editing) return `<td class="seg ${kind}" ${at}><input class="cell" data-i="${i}" value="${seg}" aria-label="Segment the ancestor lacks"></td>`;
+    if (editing) return `<td class="seg ${kind}" ${at}><input class="cell" data-i="${i}" value="${seg}" aria-label="Segment the ancestor lacks">${number}</td>`;
     const mark = markView(pair.cells, i);
-    if (mark) return `<td class="seg ${kind} ${mark.cls}" ${at} title="${esc(mark.tip)}">${esc(mark.text)}</td>`;
-    return `<td class="seg ${kind}${hostsMerge(pair.cells, i) ? " mgh" : ""}" ${at}>${seg}</td>`;
+    if (mark) return `<td class="seg ${kind} ${mark.cls}" ${at} title="${esc(mark.tip)}">${esc(mark.text)}${number}</td>`;
+    return `<td class="seg ${kind}${hostsMerge(pair.cells, i) ? " mgh" : ""}" ${at}>${seg}${number}</td>`;
   }
   // `slots[p]` is how many columns the added segments before p need in this table
   function rowHTML(pair, slots, greens) {
@@ -983,7 +1042,11 @@
     const { set, rows } = hit;
     const first = rows[0];
     const segs = first.ranks.map((i) => first.cells[i]);
-    const everyone = segs.map((_, k) => rows.every((p) => p.cells[p.ranks[k]] && p.cells[p.ranks[k]].morph));
+    // marked in every row: the number, if every row has the same one
+    const everyone = segs.map((_, k) => {
+      const marks = rows.map((p) => (p.cells[p.ranks[k]] ? p.cells[p.ranks[k]].morph : false));
+      return marks.every(Boolean) && (marks.every((m) => m === marks[0]) ? marks[0] : true);
+    });
     // columns the editor added with + and has not filled yet (set.want: place -> width)
     const slots = segs.map((_, k) => (set.want && set.want[k]) || 0).concat([(set.want && set.want[segs.length]) || 0]);
     rows.forEach((p) => {
@@ -1051,7 +1114,7 @@
           const seam = k === 0 ? "" : segs[k].seam
             ? `<button class="aseam on" type="button" data-k="${k}" data-seg="${seg}" data-on="0" aria-label="Take away the compound boundary before ${seg} in every row of this set" title="Take away the compound boundary before ${seg}">×</button>`
             : `<button class="aseam" type="button" data-k="${k}" data-seg="${seg}" data-on="1" aria-label="Put a compound boundary before ${seg} in every row of this set" title="Put a compound boundary before ${seg}">|</button>`;
-          body = seam + `<button class="amk" type="button" data-k="${k}" data-seg="${seg}" aria-pressed="${everyone[k]}" title="Mark or unmark ${seg} as morphology in every row of this set">${seg}</button>`;
+          body = seam + `<button class="amk" type="button" data-k="${k}" data-seg="${seg}" aria-pressed="${!!everyone[k]}" title="Mark or unmark ${seg} as morpheme ${morpheme} in every row of this set">${seg}</button>`;
         } else if (editing && gapping) {
           // + adds a segment to the ancestor before this one (and, on the last, after it too)
           const add = (pos, where) => `<button class="aadd" type="button" data-pos="${pos}" aria-label="Add a segment to the ancestor ${where}" title="Add a segment to the ancestor ${where}">+</button>`;
@@ -1060,7 +1123,7 @@
                                     drop(`data-kind="rank" data-slot="${k}" data-n="0"`, `the column of ${seg}, with what stands under it,`) : "") +
                  (k === segs.length - 1 ? add(k + 1, `after ${seg}`) : "");
         }
-        h += `<th scope="col"${cls ? ` class="${cls}"` : ""} data-k="${k}" data-seg="${seg}">${body}</th>`;
+        h += `<th scope="col"${cls ? ` class="${cls}"` : ""} data-k="${k}" data-seg="${seg}">${body}${morphNumber(everyone[k])}</th>`;
       }
     });
     h += '<th class="where" scope="col">Morphology, status, source</th>' + (editing ? '<th class="where" scope="col">Edit</th>' : "") + "</tr></thead><tbody>";
@@ -1207,6 +1270,7 @@
     $("ia-edit").setAttribute("aria-pressed", on ? "true" : "false");
     $("ia-editbar").hidden = !on;
     $("ia-brush").setAttribute("aria-pressed", "false");
+    drawPalette();
     apply();
   }
   $("ia-sheet").addEventListener("change", (e) => {
@@ -1241,10 +1305,30 @@
       $("ia-loginmsg").textContent = `Google Sheets did not answer (${err.message}).`;
     }
   });
+  // morphology mode: the numbers to mark with, as many as the sheet's saved rows use and at
+  // least nine; + offers one more
+  function drawPalette() {
+    const el = $("ia-morphemes");
+    el.hidden = !brush;
+    if (!brush) return;
+    Object.keys(changes).forEach((k) => {
+      if (!k.startsWith(`${current.slug}\t`)) return;
+      for (const m of `${changes[k].anc} ${changes[k].ref}`.matchAll(/\]([0-9]+)/g)) offered = Math.max(offered, +m[1]);
+    });
+    el.innerHTML = "Morpheme " + Array.from({ length: offered }, (_, k) => k + 1).map((n) =>
+      `<button class="ia-morpheme" type="button" data-n="${n}" aria-pressed="${n === morpheme}"${n < 10 ? ` title="Key ${n}"` : ""}>${n}</button>`).join("") +
+      '<button class="ia-morpheme" type="button" data-n="more" aria-label="One more morpheme number" title="One more number">+</button>';
+  }
+  function pickMorpheme(n) {
+    offered = Math.max(offered, n);
+    morpheme = n;
+    setTool(true, false);
+  }
   function setTool(useBrush, useGap) {
     brush = useBrush;
     gapping = useGap;
     if (!useGap) picked = null;
+    drawPalette();
     $("ia-brush").setAttribute("aria-pressed", brush ? "true" : "false");
     $("ia-gap").setAttribute("aria-pressed", gapping ? "true" : "false");
     // the sets on the page are drawn again where they are, so the reader keeps their place
@@ -1252,12 +1336,16 @@
       const hit = hits.find((h) => h.set.id === section.dataset.set);
       if (hit) section.outerHTML = box(hit);
     });
-    say(brush ? "Morphology mode: click a segment, or an ancestor letter for the whole set; × on a vertical line takes the compound boundary away (M or Esc to leave)"
+    say(brush ? `Marking morpheme ${morpheme}: click a segment in a row, or an ancestor letter for the ancestor in the whole set; a second click takes it back. Keys 1 to 9 pick the morpheme; × on a vertical line takes the compound boundary away (M or Esc to leave)`
         : gapping ? "Gap mode: ← → move a segment one column at a time (or click it, then the arrow keys); × takes an ancestor segment out (G or Esc to leave)"
         : "Typing mode: drag a segment to move it, + at the top adds an empty column");
   }
   $("ia-brush").addEventListener("click", () => setTool(!brush, false));
   $("ia-gap").addEventListener("click", () => setTool(false, !gapping));
+  $("ia-morphemes").addEventListener("click", (e) => {
+    const b = e.target.closest("button.ia-morpheme");
+    if (b) pickMorpheme(b.dataset.n === "more" ? offered + 1 : +b.dataset.n);
+  });
   $("ia-sets").addEventListener("click", (e) => {
     const col = e.target.closest("button.cadd");
     if (col) {
@@ -1432,7 +1520,7 @@
       const was = pair.baseRanks[pair.ranks.indexOf(i)];
       td.classList.toggle("lost", cell.bottom === GAP);
       td.classList.toggle("c", cell.bottom !== GAP && cell.bottom !== cell.top);
-      td.classList.toggle("fix", !was || was.bottom !== cell.bottom || was.morph !== cell.morph);
+      td.classList.toggle("fix", !was || was.bottom !== cell.bottom || !sameMorph(was, cell));
     } else if (e.target.classList.contains("exclude")) {
       snapshot(pair);
       pair.status = e.target.checked ? "excluded" : (/excluded/.test(pair.base[3]) ? "machine" : pair.base[3]);
@@ -1497,7 +1585,8 @@
     else if (nextRow) focusCell(pairs.get(nextRow.dataset.key), nextRow === tr ? nextI - 1 : nextI);
   });
   // keys while editing, when no text field has the cursor: M switches morphology mode on or
-  // off, G gap mode, Esc goes back to typing, U takes back the last change
+  // off, 1 to 9 pick the morpheme in it, G gap mode, Esc goes back to typing, U takes back the
+  // last change
   window.addEventListener("keydown", (e) => {
     if (!editing || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
@@ -1514,6 +1603,7 @@
     }
     if (key === "m") setTool(!brush, false);
     else if (key === "g") setTool(false, !gapping);
+    else if (brush && /^[1-9]$/.test(key)) pickMorpheme(+key);
     else if (key === "escape" && (brush || gapping)) setTool(false, false);
     else if (key === "u") undoLast();
     else return;

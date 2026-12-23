@@ -98,7 +98,7 @@
   .pa .att { cursor: help; text-decoration: underline dotted var(--global-divider-color); text-underline-offset: 3px; }
   .pa tr.anc th { font-family: "Charis SIL", serif; font-size: 1.15rem; font-weight: 700;
                   border-bottom: 2px solid var(--global-divider-color); padding-bottom: 3px; }
-  .pa tr.anc th.m { background: var(--pa-m); }
+  .pa tr.anc th.m { background: var(--pa-m); white-space: nowrap; }
   .pa tr.anc th.lang, .pa tr.anc th.form, .pa tr.anc th.where { font-family: inherit; font-size: 0.8rem; font-weight: 400; color: var(--global-text-color-light); }
   .pa td.seg { font-family: "Charis SIL", serif; font-size: 1.05rem; color: var(--pa-faint); min-width: 1.7em; white-space: nowrap; }
   .pa td.seg.c { color: var(--global-text-color); font-weight: 700; }
@@ -137,6 +137,12 @@
   .pa td.seg.add.plain input.cell { color: var(--global-text-color); background: var(--global-bg-color); font-weight: 400; }
   .pa kbd { font-size: 0.8em; padding: 0 3px; border: 1px solid var(--global-divider-color); border-radius: 3px;
             background: transparent; color: inherit; box-shadow: none; font-weight: 400; }
+  /* the number of a morpheme, after the segment; the numbers to pick from in morphology mode */
+  .pa sub.ia-mn { font-family: var(--global-font, inherit); font-size: 0.62em; font-weight: 700; font-style: normal; line-height: 0;
+                  margin-left: 1px; color: var(--pa-mline); }
+  .pa .ia-morphemes { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+  .pa .ia-morphemes[hidden] { display: none; }
+  .pa button.ia-morpheme { padding: 2px 7px; min-width: 1.9em; font-variant-numeric: tabular-nums; }
   .pa button.mk { padding: 0 6px; min-width: 2em; font-family: "Charis SIL", serif; font-size: 1rem; }
   .pa button.gp { padding: 0 2px; font-size: 0.7rem; line-height: 1.2; }
   .pa button.gsel { padding: 0 4px; font-family: "Charis SIL", serif; font-size: 1rem; }
@@ -202,6 +208,7 @@
   <div class="editbar" id="ia-editbar" hidden>
     <div class="ia-row">
       <button id="ia-brush" type="button" aria-pressed="false" title="Key M">Mark morphology <kbd>M</kbd></button>
+      <span class="ia-morphemes" id="ia-morphemes" role="group" aria-label="Morpheme to mark" hidden></span>
       <button id="ia-gap" type="button" aria-pressed="false" title="Key G">Add gap column <kbd>G</kbd></button>
       <span id="ia-saved" role="status"></span>
     </div>
@@ -242,6 +249,7 @@
     <li><span><i class="sw pl">i</i> = aligned with low probability by the aligner</span></li>
     <li><span>A vertical line marks a compound boundary.</span></li>
     <li><span><i class="sw m">t</i> = morphology</span></li>
+    <li><span><i class="sw m">t<sub class="ia-mn">1</sub></i> <i class="sw m">n<sub class="ia-mn">2</sub></i> = different morphemes (same number, same morpheme within a cognate set)</span></li>
     <li><span><i class="sw fix">e</i> = edited (hover for the first alignment)</span></li>
   </ul>
 
