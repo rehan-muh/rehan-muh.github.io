@@ -322,6 +322,18 @@
       delete cell.own;
     }
   }
+  // the number typed beside the segment in cell i of one row; 0 takes the number away and leaves
+  // the mark. A reflex segment without a number of its own has the ancestor's
+  function numberCell(cells, i, number) {
+    const cell = cells[i];
+    if (cell.top === ADDED || cell.bottom === GAP) {
+      cell.morph = number || true;
+      delete cell.own;
+    } else {
+      cell.morph = cell.morph || true;
+      setOwn(cell, number || false);
+    }
+  }
   // the compound seam (the heavy line) before the ancestor's k-th segment put in or taken out
   function setSeam(cells, k, on) {
     const ranks = rankList(cells);
@@ -461,7 +473,7 @@
   if (typeof document === "undefined") {
     module.exports = { parseCells, renderCells, parsePair, renderPair, clean, longPair, rankList, deleteAncestor, markAncestor,
                        insertAncestor, layoutOf, insertReflex, ancestorIntoColumn, deleteColumn,
-                       renameAncestor, moveReflex, moveAncestor, pad, tidy, isFiller, setSeam, stepReflex, markCell, reflexMorph };
+                       renameAncestor, moveReflex, moveAncestor, pad, tidy, isFiller, setSeam, stepReflex, markCell, numberCell, reflexMorph };
     return;
   }
 
@@ -727,9 +739,13 @@
   // U takes back the last change on the page, whether to one pair or to a whole set (an
   // ancestor segment deleted or marked), as far back as the state the page loaded
   const UNDO = [];
-  function snapshot(list) {
-    UNDO.push((Array.isArray(list) ? list : [list]).map((p) =>
-      [p, JSON.stringify({ cells: p.cells, morph: p.morph, status: p.status, note: p.note })]));
+  // (`set` is given when only its empty columns change). The empty columns added with + are kept too
+  function snapshot(list, set) {
+    const pairList = Array.isArray(list) ? list : [list];
+    const entry = pairList.map((p) =>
+      [p, JSON.stringify({ cells: p.cells, morph: p.morph, status: p.status, note: p.note })]);
+    entry.want = [...new Set(pairList.map((p) => p.set).concat(set || []))].map((s) => [s, { ...s.want }]);
+    UNDO.push(entry);
     if (UNDO.length > 200) UNDO.shift();
   }
   function undoLast() {
@@ -742,6 +758,7 @@
       save(p);
       sets.add(p.set);
     });
+    entry.want.forEach(([set, want]) => { set.want = want; sets.add(set); });
     sets.forEach(redrawSet);
   }
   function redrawSet(set) {
@@ -818,14 +835,39 @@
   // keeps its column when the ancestor changes shape
   const placeWidth = (rows, k) => Math.max(0, ...rows.map((p) => (layoutOf(p.cells).added[k] || []).length));
   const anyUnder = (rows, k) => rows.some((p) => p.cells[p.ranks[k]] && p.cells[p.ranks[k]].bottom !== GAP);
+  // column n of the added columns before ancestor segment `slot` taken out of the table: × in
+  // typing mode, on an empty column, and ⌫ in gap mode, on any. It may be there only because +
+  // put it there (set.want), with no cell in any row. The other columns stay as they are
+  function removeColumnInSet(set, slot, n) {
+    const hit = hits.find((h) => h.set === set);
+    if (!hit) return;
+    const cellOf = (p) => { const i = (layoutOf(p.cells).added[slot] || [])[n]; return i === undefined ? null : p.cells[i]; };
+    const holds = (p) => { const c = cellOf(p); return !!c && !isFiller(c); };
+    let touched = set.rows.filter(cellOf);
+    if (!hit.rows.some(holds) && touched.some(holds)) {
+      // it looks empty, but a row that is not on the page has a segment in it: that stays
+      if (hit.rows.some(cellOf)) {
+        say("A row that is not shown (uncertain, or filtered out) has a segment in this column, so the column stays", true);
+        return;
+      }
+      touched = [];
+    }
+    const lost = touched.filter(holds).length, width = hit.rows[0].slots[slot];
+    snapshot(touched, set);
+    touched.forEach((p) => { deleteColumn(p.cells, "added", slot, n, 0); setRanks(p); relabel(p); save(p); });
+    set.want = { ...set.want, [slot]: Math.min((set.want && set.want[slot]) || 0, width - 1) };
+    say(lost ? `Column deleted in ${lost} ${lost === 1 ? "row" : "rows"}; the segments in it are gone, ` +
+               "so those rows no longer spell their cited form. U takes it back"
+             : "Empty column taken out. U takes it back");
+    redrawSet(set);
+  }
   // gap mode, ⌫: a whole column deleted in every row, reflex segments included
   function deleteColumnInSet(set, kind, slot, n, tops) {
-    const rows = rowsWithAncestor(set, tops);
-    if (!rows.length) return;
-    if (kind === "rank" && tops.length < 2) { say("The ancestor would have no segment left.", true); return; }
-    const touched = rows.filter((p) => kind === "rank" || n < layoutOf(p.cells).added[slot].length);
+    if (kind !== "rank") { removeColumnInSet(set, slot, n); return; }
+    const touched = rowsWithAncestor(set, tops);
     if (!touched.length) return;
-    const width = kind === "rank" ? placeWidth(touched, slot) : 0;
+    if (tops.length < 2) { say("The ancestor would have no segment left.", true); return; }
+    const width = placeWidth(touched, slot);
     snapshot(touched);
     touched.forEach((p) => { deleteColumn(p.cells, kind, slot, n, width); setRanks(p); relabel(p); save(p); });
     say(`Column deleted in ${touched.length} ${touched.length === 1 ? "row" : "rows"}; the segments in it are gone, ` +
@@ -916,8 +958,16 @@
            `<button class="gsel" type="button" data-i="${i}" title="Pick ${seg}: the arrow keys move it">${seg}</button>` +
            `<button class="gp" type="button" data-i="${i}" data-side="right" aria-label="Move ${seg} one column right" title="One column right">→</button>`;
   }
-  // the number of a marked segment's morpheme, below the line after it
-  const morphNumber = (morph) => (numberOf(morph) ? `<sub class="ia-mn">${numberOf(morph)}</sub>` : "");
+  // the number of a marked segment's morpheme, after it. While editing it is a box to type in
+  // (`at` says which segment it belongs to); in morphology mode a mark with no number has an
+  // empty box
+  const morphNumber = (morph, at, seg) => {
+    const n = numberOf(morph);
+    if (editing && !gapping && morph && (n || brush)) {
+      return `<input class="ia-num" ${at} value="${n}" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Morpheme number of ${seg}" title="Morpheme number: type another, or empty it">`;
+    }
+    return n ? `<sub class="ia-mn">${n}</sub>` : "";
+  };
   const isPicked = (pair, i) => editing && gapping && picked && picked.key === pair.key && picked.i === i;
   // the cell a merged one (= or =>) went into: the nearest cell on that side that holds a segment
   function mergeHost(cells, i) {
@@ -980,7 +1030,7 @@
     } else if (editing && gapping) {
       body = esc(GAP);
     }
-    return `<td class="${cls}" data-i="${i}"${tip}>${body}${morphNumber(reflexMorph(cell))}</td>`;
+    return `<td class="${cls}" data-i="${i}"${tip}>${body}${morphNumber(reflexMorph(cell), `data-i="${i}"`, esc(lost ? cell.top : cell.bottom))}</td>`;
   }
   // cells of a pair by slot: added[p] are the segments the reflex has where the ancestor has
   // a gap, before ancestor segment p (the last entry is the end of the word), and rank[p] is
@@ -1001,7 +1051,7 @@
       }
       return `<td class="seg ${kind} none" ${at}>${GAP}</td>`;
     }
-    const seg = esc(pair.cells[i].bottom), number = morphNumber(pair.cells[i].morph);
+    const seg = esc(pair.cells[i].bottom), number = morphNumber(pair.cells[i].morph, `data-i="${i}"`, seg);
     if (editing && gapping) return `<td class="seg ${kind}${isPicked(pair, i) ? " picked" : ""}" ${at}>${stepper(pair, i)}${number}</td>`;
     if (editing && brush) return `<td class="seg ${kind}" ${at}><button class="mk" type="button" data-i="${i}" aria-pressed="${!!pair.cells[i].morph}">${seg}</button>${number}</td>`;
     // a suffix or an unplaced segment can be changed too; emptied, it is taken out
@@ -1038,15 +1088,17 @@
     }
     return h + "</tr>";
   }
+  // the mark of ancestor segment k at the top of a table: there if every row has it marked, and
+  // with its number if every row has the same one
+  function headMorph(rows, k) {
+    const marks = rows.map((p) => (p.cells[p.ranks[k]] ? p.cells[p.ranks[k]].morph : false));
+    return marks.every(Boolean) && (marks.every((m) => m === marks[0]) ? marks[0] : true);
+  }
   function box(hit) {
     const { set, rows } = hit;
     const first = rows[0];
     const segs = first.ranks.map((i) => first.cells[i]);
-    // marked in every row: the number, if every row has the same one
-    const everyone = segs.map((_, k) => {
-      const marks = rows.map((p) => (p.cells[p.ranks[k]] ? p.cells[p.ranks[k]].morph : false));
-      return marks.every(Boolean) && (marks.every((m) => m === marks[0]) ? marks[0] : true);
-    });
+    const everyone = segs.map((_, k) => headMorph(rows, k));
     // columns the editor added with + and has not filled yet (set.want: place -> width)
     const slots = segs.map((_, k) => (set.want && set.want[k]) || 0).concat([(set.want && set.want[segs.length]) || 0]);
     rows.forEach((p) => {
@@ -1087,12 +1139,15 @@
     slots.forEach((width, k) => {
       for (let n = 0; n < width; n++) {
         // gap mode: + puts an ancestor segment into this gap column; typing mode: the
-        // segment is typed in at the top of the column
+        // segment is typed in at the top of the column, and × takes the column out if no row
+        // has a segment in it
+        const empty = rows.every((p) => { const i = (layout(p).added[k] || [])[n]; return i === undefined || isFiller(p.cells[i]); });
         const body = editing && gapping
           ? `<button class="aput" type="button" data-slot="${k}" data-n="${n}" aria-label="Put an ancestor segment in this column" title="Put an ancestor segment in this column">+</button>` +
             drop(`data-kind="added" data-slot="${k}" data-n="${n}"`, "this column and its segments")
           : typing
-            ? `<input class="aslot" data-slot="${k}" data-n="${n}" value="" placeholder="${GAP}" aria-label="Put an ancestor segment over this column, in every row of this set" title="Type an ancestor segment to put over this column">`
+            ? `<input class="aslot" data-slot="${k}" data-n="${n}" value="" placeholder="${GAP}" aria-label="Put an ancestor segment over this column, in every row of this set" title="Type an ancestor segment to put over this column">` +
+              (empty ? `<button class="crem" type="button" data-slot="${k}" data-n="${n}" aria-label="Take this empty column out" title="Take this empty column out">×</button>` : "")
             : GAP;
         h += `<th class="add${greens[k][n] ? "" : " plain"}" scope="col" data-slot="${k}" data-n="${n}">${body}</th>`;
       }
@@ -1123,7 +1178,7 @@
                                     drop(`data-kind="rank" data-slot="${k}" data-n="0"`, `the column of ${seg}, with what stands under it,`) : "") +
                  (k === segs.length - 1 ? add(k + 1, `after ${seg}`) : "");
         }
-        h += `<th scope="col"${cls ? ` class="${cls}"` : ""} data-k="${k}" data-seg="${seg}">${body}${morphNumber(everyone[k])}</th>`;
+        h += `<th scope="col"${cls ? ` class="${cls}"` : ""} data-k="${k}" data-seg="${seg}">${body}${morphNumber(everyone[k], `data-k="${k}" data-seg="${seg}"`, `${seg} in the ancestor`)}</th>`;
       }
     });
     h += '<th class="where" scope="col">Morphology, status, source</th>' + (editing ? '<th class="where" scope="col">Edit</th>' : "") + "</tr></thead><tbody>";
@@ -1197,6 +1252,8 @@
     ATT = { where: data.where || {}, cited: data.cited || {}, heads: data.heads || {}, notes: data.att_notes || [] };
     const byId = new Map();
     pairs.clear();
+    // an edit made on another sheet can't be taken back from here: it would be saved to this one
+    UNDO.length = 0;
     const languages = {}, rules = {};
     data.rows.forEach((row, n) => {
       const key = row[0], cut = key.lastIndexOf("|");
@@ -1336,9 +1393,9 @@
       const hit = hits.find((h) => h.set.id === section.dataset.set);
       if (hit) section.outerHTML = box(hit);
     });
-    say(brush ? `Marking morpheme ${morpheme}: click a segment in a row, or an ancestor letter for the ancestor in the whole set; a second click takes it back. Keys 1 to 9 pick the morpheme; × on a vertical line takes the compound boundary away (M or Esc to leave)`
+    say(brush ? `Marking morpheme ${morpheme}: click a segment in a row, or an ancestor letter for the ancestor in the whole set; a second click takes it back. A number beside a segment can be typed over. Keys 1 to 9 pick the morpheme; × on a vertical line takes the compound boundary away (M or Esc to leave)`
         : gapping ? "Gap mode: ← → move a segment one column at a time (or click it, then the arrow keys); × takes an ancestor segment out (G or Esc to leave)"
-        : "Typing mode: drag a segment to move it, + at the top adds an empty column");
+        : "Typing mode: drag a segment to move it, + at the top adds an empty column, × takes an empty one out");
   }
   $("ia-brush").addEventListener("click", () => setTool(!brush, false));
   $("ia-gap").addEventListener("click", () => setTool(false, !gapping));
@@ -1354,11 +1411,18 @@
       const hit = hits.find((h) => h.set.id === section.dataset.set);
       if (!hit) return;
       const slot = +col.dataset.slot, set = hit.set;
-      set.want = set.want || {};
+      snapshot([], set);
+      set.want = { ...set.want };
       set.want[slot] = 1 + Math.max(set.want[slot] || 0,
                                     ...hit.rows.map((p) => (layoutOf(p.cells).added[slot] || []).length));
       redrawSet(set);
-      say("Empty column added: drag a segment into it, or type an ancestor segment at its top");
+      say("Empty column added: drag a segment into it, or type an ancestor segment at its top; × takes it out again");
+      return;
+    }
+    const gone = e.target.closest("button.crem");
+    if (gone) {
+      const hit = hits.find((h) => h.set.id === gone.closest("section.set").dataset.set);
+      if (hit) removeColumnInSet(hit.set, +gone.dataset.slot, +gone.dataset.n);
       return;
     }
     const head = e.target.closest("button.amk, button.aseam, button.adel, button.aadd, button.aput, button.cdel");
@@ -1435,7 +1499,44 @@
     const b = tr && tr.querySelector(`button.gsel[data-i="${picked.i}"]`);
     if (b) b.focus({ preventScroll: true });
   }
+  // a number typed beside a segment: beside an ancestor letter at the top it is the ancestor's in
+  // every row of the set, in a row it is that reflex segment's. The table is not drawn again,
+  // only its numbers, so the box or button clicked next is still there
+  function typeNumber(input) {
+    const section = input.closest("section.set");
+    const hit = hits.find((h) => h.set.id === section.dataset.set);
+    if (!hit) return;
+    const text = input.value.trim(), number = /^[0-9]*$/.test(text) ? +text : NaN;
+    let rows = [];
+    if (Number.isNaN(number)) say("Type a number, or empty the box to take the number away", true);
+    else if (input.dataset.k !== undefined) {
+      const k = +input.dataset.k, seg = input.dataset.seg;
+      rows = ancestorRows(hit.set, k, seg);
+      snapshot(rows);
+      rows.forEach((p) => { markAncestor(p.cells, k, number || true); relabel(p); save(p); });
+      say(`${seg} ${number ? `is morpheme ${number}` : "has no morpheme number"} in ${rows.length} ${rows.length === 1 ? "row" : "rows"}`);
+    } else {
+      const pair = pairs.get(input.closest("tr").dataset.key), i = +input.dataset.i, was = renderPair(pair.cells).join();
+      snapshot(pair);
+      numberCell(pair.cells, i, number);
+      if (renderPair(pair.cells).join() === was) UNDO.pop();
+      else { rows = [pair]; relabel(pair); save(pair); }
+    }
+    if (rows.length && number > offered) drawPalette();
+    section.querySelectorAll("input.ia-num").forEach((el) => {
+      // the default value is what Esc goes back to
+      const show = (n) => { el.defaultValue = n; el.value = n; };
+      if (el.dataset.k !== undefined) { show(numberOf(headMorph(hit.rows, +el.dataset.k))); return; }
+      const pair = pairs.get(el.closest("tr").dataset.key), i = +el.dataset.i, cell = pair.cells[i];
+      show(numberOf(reflexMorph(cell)));
+      const was = pair.baseRanks[pair.ranks.indexOf(i)];
+      if (cell.top !== ADDED) el.closest("td").classList.toggle("fix", !was || was.bottom !== cell.bottom || !sameMorph(was, cell));
+    });
+  }
+  // the number in a box is selected when the box is entered, so that typing replaces it
+  $("ia-sets").addEventListener("focusin", (e) => { if (e.target.classList.contains("ia-num")) e.target.select(); });
   $("ia-sets").addEventListener("change", (e) => {
+    if (e.target.classList.contains("ia-num")) { typeNumber(e.target); return; }
     if (e.target.classList.contains("setcheck")) {
       const set = SETS.find((s) => s.id === e.target.dataset.id);
       toggleCheck(set, e.target.checked);
@@ -1546,6 +1647,17 @@
   // below work again)
   $("ia-sets").addEventListener("keydown", (e) => {
     const input = e.target;
+    if (input.classList && input.classList.contains("ia-num")) {
+      // a morpheme's number: Enter takes it and goes to the next number, Esc leaves it as it was
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.preventDefault();
+      const all = [...input.closest("section.set").querySelectorAll("input.ia-num")];
+      const next = e.key === "Enter" ? all[all.indexOf(input) + 1] : null;
+      if (e.key === "Escape") input.value = input.defaultValue;
+      input.blur();
+      if (next) next.focus();
+      return;
+    }
     if (input.classList && (input.classList.contains("acell") || input.classList.contains("aslot"))) {
       // the ancestor's boxes: Enter makes the change, Esc leaves the box as it was
       if (e.key !== "Enter" && e.key !== "Escape") return;
@@ -1618,7 +1730,7 @@
   let drag = null, swallowClick = false;
   function dragSource(el) {
     if (!editing || !el.closest) return null;
-    if (el.closest("button.cadd, button.aseam, button.aadd, button.adel, button.aput, button.cdel, input.anew, input.slotin, input.aslot, td.tools")) return null;
+    if (el.closest("button.cadd, button.crem, button.aseam, button.aadd, button.adel, button.aput, button.cdel, input.anew, input.slotin, input.aslot, input.ia-num, td.tools")) return null;
     const td = el.closest("td.seg");
     if (td) {
       const tr = td.closest("tr[data-key]");
@@ -1720,6 +1832,25 @@
     moveAncestorInSet(table.set, k, hit.target.p, hit.target.n, tops, label);
   });
   window.addEventListener("pointercancel", () => { if (drag && drag.on) endDrag(drag); drag = null; });
+  // a button clicked straight after typing in a box: leaving the box draws the table again, and
+  // the browser gives no click to a button that is gone by the time the mouse is let go. The
+  // same button of the new table is clicked in its place, if the columns are still the same
+  let pressed = null;
+  const columnsOf = (section) => [...section.querySelectorAll("tr.anc th")].map((th) => JSON.stringify(th.dataset)).join();
+  const nameOf = (b) => [b.className, JSON.stringify(b.dataset), b.closest("tbody") ? b.closest("tr").dataset.key : ""].join("\t");
+  $("ia-sets").addEventListener("pointerdown", (e) => {
+    const b = e.button === 0 ? e.target.closest("button") : null, section = b && b.closest("section.set");
+    pressed = section ? { b, id: section.dataset.set, columns: columnsOf(section), x: e.clientX, y: e.clientY } : null;
+  });
+  window.addEventListener("pointerup", (e) => {
+    const was = pressed;
+    pressed = null;
+    if (!was || was.b.isConnected || Math.hypot(e.clientX - was.x, e.clientY - was.y) > 5) return;
+    const section = [...$("ia-sets").querySelectorAll("section.set")].find((s) => s.dataset.set === was.id);
+    if (!section || columnsOf(section) !== was.columns) return;
+    const same = [...section.querySelectorAll("button")].find((b) => nameOf(b) === nameOf(was.b));
+    if (same) same.click();
+  });
   $("ia-sets").addEventListener("click", (e) => {
     if (!swallowClick) return;
     swallowClick = false;
