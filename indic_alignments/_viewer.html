@@ -140,6 +140,10 @@
   /* the number of a morpheme, after the segment; the numbers to pick from in morphology mode */
   .pa sub.ia-mn { font-family: var(--global-font, inherit); font-size: 0.62em; font-weight: 700; font-style: normal; line-height: 0;
                   margin-left: 1px; color: var(--pa-mline); }
+  .pa input.ia-num { width: 1.75em; height: auto; padding: 0 1px; margin: 0 0 0 2px; text-align: center; vertical-align: -0.35em;
+                     font-family: var(--global-font, inherit); font-size: 0.72rem; font-weight: 700; line-height: 1.35; color: var(--pa-mline);
+                     border: 1px solid var(--pa-mline); border-radius: 3px; background: var(--global-bg-color); }
+  .pa input.ia-num[value=""] { border-style: dashed; }
   .pa .ia-morphemes { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
   .pa .ia-morphemes[hidden] { display: none; }
   .pa button.ia-morpheme { padding: 2px 7px; min-width: 1.9em; font-variant-numeric: tabular-nums; }
@@ -162,6 +166,10 @@
   .pa tr.anc th[data-k] { position: relative; }
   .pa button.cadd { position: absolute; top: -3px; left: -8px; z-index: 1; padding: 0 2px; font-size: 0.65rem; line-height: 1; color: var(--pa-ins); }
   .pa button.cadd.after { left: auto; right: -8px; }
+  /* × at the top of an empty added column takes it out */
+  .pa tr.anc th.add { position: relative; }
+  .pa button.crem { position: absolute; top: -3px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 0 3px; font-size: 0.7rem;
+                    line-height: 1; color: var(--pa-bad); }
   /* morphology mode: on the line before a letter, × takes a compound seam away, | puts one there */
   .pa button.aseam { position: absolute; top: 50%; left: -7px; transform: translateY(-50%); z-index: 1; padding: 0 2px;
                      font-size: 0.7rem; line-height: 1.1; color: var(--global-text-color-light); opacity: 0.55; }
